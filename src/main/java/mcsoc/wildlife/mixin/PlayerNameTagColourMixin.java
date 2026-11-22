@@ -21,7 +21,7 @@ public class PlayerNameTagColourMixin extends EntityNameTagMixin {
         MutableComponent name = (MutableComponent) player.getName();
         LifeState lifestate = LevelData.getPlayerData(player.level()).getPlayerData(player).getLifestate();
 
-        // cir.setReturnValue(name.withStyle(lifestate.getColour()));
-        cir.setReturnValue(name);
+        cir.setReturnValue(name.withStyle(lifestate.getColour()));
+        // cir.setReturnValue(name);
     }
 }
