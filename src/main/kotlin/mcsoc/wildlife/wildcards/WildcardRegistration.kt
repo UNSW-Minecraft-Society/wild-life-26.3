@@ -1,0 +1,79 @@
+package mcsoc.wildlife.wildcards
+
+import com.mojang.serialization.Codec
+import mcsoc.wildlife.utils.runFunction
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.util.StringRepresentable
+
+
+sealed class Wildcard(protected val namespace: String) : StringRepresentable {
+    
+    // Example wildcard impl to test w/ the example datapack and showcase usage
+    data object Example : DatapackWildcard("example") {
+        override fun start(level: ServerLevel) {
+            // call some plugin function
+            super.start(level)
+        }
+    }
+    
+    // Rules for Fools
+    data object RulesForFools : DatapackWildcard("rulesforfools")
+    
+    // Flower Power
+    data object FlowerPower : DatapackWildcard("flowerpower")
+    
+    // For constructing DatapackWildcards for unknown namespaces (testing). Will not serialise.
+    // DO NOT RELY ON THIS!!!
+    private class Unregistered(namespace: String) : DatapackWildcard(namespace)
+    
+    // Out of Control 
+    data object ControlSwap : Wildcard("controlswap") {
+        override fun init(level: ServerLevel) = initControlSwap(level)
+        override fun start(level: ServerLevel) = startControlSwap(level)
+        override fun end(level: ServerLevel) = endControlSwap(level)
+        override fun terminate(level: ServerLevel) = terminateControlSwap(level)
+    }
+    
+    
+    sealed class DatapackWildcard(namespace: String) : Wildcard(namespace) {
+        override fun init(level: ServerLevel) {
+            // run function namespace/initialise
+            runFunction(namespace, "interface/initialise", level.server, level = level)
+        }
+        override fun start(level: ServerLevel) {
+            // run function namespace/start
+            runFunction(namespace, "interface/start", level.server, level = level)
+        }
+        override fun end(level: ServerLevel) {
+            // run function namespace/end
+            runFunction(namespace, "interface/end", level.server, level = level)
+        }
+        override fun terminate(level: ServerLevel) {
+            // run function namespace/terminate
+            runFunction(namespace, "interface/terminate", level.server, level = level)
+        }
+    }
+    
+    companion object {
+        val cardList = (Wildcard::class.sealedSubclasses + DatapackWildcard::class.sealedSubclasses)
+            .mapNotNull { it.objectInstance }
+            .toTypedArray()
+            
+        val CODEC: Codec<Wildcard> = StringRepresentable.fromValues{cardList}
+        
+        fun fromNamespace(name: String): Wildcard? {
+            for (card in cardList) {
+                if (card.serializedName == name) return card
+            }
+            // TODO check if namespace is valid
+            return Unregistered(name)
+        }
+    }
+    
+    abstract fun init(level: ServerLevel)
+    abstract fun start(level: ServerLevel)
+    abstract fun end(level: ServerLevel)
+    abstract fun terminate(level: ServerLevel)
+
+    override fun getSerializedName(): String = namespace
+}
