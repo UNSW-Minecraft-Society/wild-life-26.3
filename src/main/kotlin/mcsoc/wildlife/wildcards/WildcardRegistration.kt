@@ -33,7 +33,14 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
         override fun end(level: ServerLevel) = endControlSwap(level)
         override fun terminate(level: ServerLevel) = terminateControlSwap(level)
     }
-    
+
+    // Soulbound
+    data object Soulbound : Wildcard("soulbound") {
+        override fun init(level: ServerLevel) = initSoulbound(level)
+        override fun start(level: ServerLevel) = startSoulbound(level)
+        override fun end(level: ServerLevel) = endSoulbound(level)
+        override fun terminate(level: ServerLevel) = terminateSoulbound(level)
+    }
     
     sealed class DatapackWildcard(namespace: String) : Wildcard(namespace) {
         override fun init(level: ServerLevel) {
