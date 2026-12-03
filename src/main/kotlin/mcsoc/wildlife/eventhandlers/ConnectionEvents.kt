@@ -20,4 +20,10 @@ fun registerPlayerConnectionEvents() {
             setOf(DisplaySlot.SIDEBAR)
         )
     }
+    
+    ServerPlayerEvents.LEAVE.register{player ->        
+        player.level().scoreboardDisplay.removePlayerFromTracking(
+            player.uuid, PLAYER_SCORES_SCOREBOARD
+        )
+    }
 }

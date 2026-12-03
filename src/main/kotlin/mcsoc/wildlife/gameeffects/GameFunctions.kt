@@ -99,6 +99,9 @@ private fun ServerPlayer.tickPlayer() {
 
 private fun ServerPlayer.onFinish() {
     this.setGameMode(GameType.SPECTATOR)
-    val playerData = this.level().playerData.getPlayerData(this)
+    val level = this.level()
+    val playerData = level.playerData.getPlayerData(this)
+    level.scoreboardDisplay.removePlayerFromTracking(this.uuid, PLAYER_SCORES_SCOREBOARD)
+    
 }
 
