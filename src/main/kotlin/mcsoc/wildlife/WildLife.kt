@@ -7,6 +7,8 @@ import org.slf4j.LoggerFactory
 
 object WildLife : ModInitializer {
 	const val MOD_ID: String = "wild-life"
+	
+	@JvmField
 	val LOGGER = LoggerFactory.getLogger(MOD_ID)!!
 
 	override fun onInitialize() {
