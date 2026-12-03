@@ -31,11 +31,11 @@ bin/
 # fabric server
 
 run/*
+!run/allowed_symlinks.txt
 !run/eula.txt
 !run/world/
 
 run/world/*
-!run/world/datapacks
 
 
 # java
