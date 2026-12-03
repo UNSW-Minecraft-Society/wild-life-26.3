@@ -63,6 +63,8 @@ fun ServerLevel.endCurrentRound(): Int {
 fun ServerLevel.tickGame() {
     if (this.gameState.phase.isActive) {
         this.getActivePlayers().forEach { it.tickPlayer() }
+        level.gameState.activeCard?.tick(this)
+        
         // per second
         for (i in 0u..<this.gameClock.timerSecond) {
             this.playerData.activePlayerData
