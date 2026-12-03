@@ -20,7 +20,21 @@ sealed class LifeState(val id: Byte, val next: LifeState?, val prev: LifeState?,
         ).apply(it, ::fromId)}
     }
     
-    object Green : LifeState(0, LifeState.Red, null, ChatFormatting.GREEN)
-    object Red : LifeState(2, LifeState.Inactive, LifeState.Green, ChatFormatting.RED)
-    object Inactive : LifeState(3, null, null, ChatFormatting.GRAY)
+    object Green : LifeState(0, LifeState.Red, null, ChatFormatting.GREEN) {
+        override fun getsPointsForKill(target: LifeState): Boolean {
+            return false
+        }
+    }
+    object Red : LifeState(2, LifeState.Inactive, LifeState.Green, ChatFormatting.RED) {
+        override fun getsPointsForKill(target: LifeState): Boolean {
+            return true
+        }
+    }
+    object Inactive : LifeState(3, null, null, ChatFormatting.GRAY) {
+        override fun getsPointsForKill(target: LifeState): Boolean? {
+            return null
+        }
+    }
+    
+    abstract fun getsPointsForKill(target: LifeState): Boolean?
 }
