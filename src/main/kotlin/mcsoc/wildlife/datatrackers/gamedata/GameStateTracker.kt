@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import mcsoc.wildlife.datatrackers.LevelDataType
 import mcsoc.wildlife.datatrackers.LevelTiedData
+import mcsoc.wildlife.wildcards.Wildcard
 import net.minecraft.server.level.ServerLevel
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
