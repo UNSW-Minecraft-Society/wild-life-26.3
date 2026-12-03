@@ -13,17 +13,18 @@ fun registerTickEvents() {
 }
 
 fun registerGameClockTick() {
-    ServerTickEvents.START_LEVEL_TICK.register{ it.gameClock.tick() }
+    ServerTickEvents.START_SERVER_TICK.register{ it.overworld().gameClock.tick() }
 }
 
 fun registerGameEventsTick() {
-    ServerTickEvents.START_LEVEL_TICK.register{ it.eventScheduler.tick() }
+    ServerTickEvents.START_SERVER_TICK.register{ it.overworld().eventScheduler.tick() }
 }
 
 fun registerPlayerTrackerTick() {
-    ServerTickEvents.END_LEVEL_TICK.register{level ->
-        for (i in 0u until level.gameClock.timerTick) {
-            level.tickGame()
+    ServerTickEvents.END_SERVER_TICK.register{
+        val overworld = it.overworld()
+        for (i in 0u until overworld.gameClock.timerTick) {
+            overworld.tickGame()
         }
     }
 }
