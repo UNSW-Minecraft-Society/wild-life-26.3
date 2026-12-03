@@ -39,7 +39,7 @@ fun ServerLevel.startCountdown(cardId: String): Int {
         it.onStartCount() 
     }
     this.gameState.startCountdown(card)
-    this.eventScheduler.queueGameStartCounter(5.seconds)
+    this.eventScheduler.queueGameStart(5.seconds)
     return 0
 }
 

@@ -109,7 +109,7 @@ sealed class GameEvent(protected val triggerTime: Duration, private val id: Stri
     }
     
     
-    class WildcardEndEvent private constructor(triggerTime: Duration) : 
+    class WildcardEndEvent(triggerTime: Duration) : 
         GameEvent(triggerTime, id) {
                 
         companion object : GameEventCompanion<WildcardEndEvent> {            
