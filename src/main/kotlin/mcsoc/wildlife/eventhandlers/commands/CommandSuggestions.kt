@@ -4,7 +4,7 @@ import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.suggestion.SuggestionProvider
 import com.mojang.brigadier.suggestion.Suggestions
 import com.mojang.brigadier.suggestion.SuggestionsBuilder
-import mcsoc.wildlife.datatrackers.gamedata.Wildcard
+import mcsoc.wildlife.wildcards.Wildcard
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.util.StringRepresentable
 import java.util.concurrent.CompletableFuture
