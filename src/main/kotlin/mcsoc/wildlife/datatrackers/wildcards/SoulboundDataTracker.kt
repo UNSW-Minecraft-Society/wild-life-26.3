@@ -11,8 +11,8 @@ import mcsoc.wildlife.wildcards.Wildcard
 import net.minecraft.core.UUIDUtil
 import java.util.UUID
 
-class SoulboundDataTracker() : LevelTiedData() {
-    var soulboundPairs: Map<UUID, UUID> = mutableMapOf()
+class SoulboundDataTracker() : LevelTiedData(), SoulboundDataExposer {
+    override var soulboundPairs: MutableMap<UUID, UUID> = mutableMapOf()
 
     override fun getType() = LevelDataType.SoulboundData
     companion object {
@@ -23,7 +23,36 @@ class SoulboundDataTracker() : LevelTiedData() {
         ).apply(it, ::SoulboundDataTracker)}
     }
 
-    private constructor(soulboundPairs: Map<UUID, UUID>) : this() {
+    private constructor(soulboundPairs: MutableMap<UUID, UUID>) : this() {
         this.soulboundPairs = soulboundPairs
+    }
+
+    override fun resetData() {
+        soulboundPairs = mutableMapOf()
+    }
+
+    override fun pairPlayerIDs(playerIDs: List<UUID>) {
+        val shuffledPlayers = playerIDs.shuffled()
+        for (pair in shuffledPlayers.zipWithNext()) {
+            soulboundPairs[pair.first] = pair.second
+            soulboundPairs[pair.second] = pair.first
+        }
+
+
+        val N = shuffledPlayers.size
+        if (N % 2 == 1) {
+            val tripleFirst = shuffledPlayers[N - 3]
+            val tripleSecond = shuffledPlayers[N - 2]
+            val tripleThird = shuffledPlayers[N - 1]
+
+            soulboundPairs[tripleFirst] = tripleSecond
+            soulboundPairs[tripleSecond] = tripleThird
+            soulboundPairs[tripleThird] = tripleFirst
+            // (Thoust Worms aren't the only Battle Throuple in town Nowe...)
+        }
+    }
+
+    override fun getSoulboundPlayerID(playerID: UUID): UUID? {
+        return soulboundPairs[playerID]
     }
 }
