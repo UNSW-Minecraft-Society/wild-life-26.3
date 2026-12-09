@@ -3,6 +3,7 @@ package mcsoc.wildlife.wildcards
 import com.mojang.serialization.Codec
 import mcsoc.wildlife.utils.runFunction
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.util.StringRepresentable
 
 
@@ -32,6 +33,8 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
         override fun start(level: ServerLevel) = startControlSwap(level)
         override fun end(level: ServerLevel) = endControlSwap(level)
         override fun terminate(level: ServerLevel) = terminateControlSwap(level)
+        override fun tick(level: ServerLevel) {}
+        override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) {}
     }
 
     // Soulbound
@@ -59,6 +62,14 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
             // run function namespace/terminate
             runFunction(namespace, "interface/terminate", level.server, level = level)
         }
+        override fun tick(level: ServerLevel) {
+            // run function namespace/tick
+            runFunction(namespace, "interface/tick", level.server, level = level)
+        }
+        override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) {
+            killer?.let{ runFunction(namespace, "interface/onkill", killer, level = level) }
+            runFunction(namespace, "interface/ondeath", killed, level = level)
+        }
     }
     
     companion object {
@@ -81,6 +92,8 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
     abstract fun start(level: ServerLevel)
     abstract fun end(level: ServerLevel)
     abstract fun terminate(level: ServerLevel)
+    abstract fun tick(level: ServerLevel)
+    abstract fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer? = null)
 
     override fun getSerializedName(): String = namespace
 }
