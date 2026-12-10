@@ -108,6 +108,10 @@ interface PlayerDataExposer {
     val activePlayers: MutableCollection<UUID>
     val activePlayerData: Iterable<PlayerData>
         get() = player_data.filter{it.key in activePlayers}.values
+
+    fun getSoulboundPlayerID(playerID: UUID): UUID?
+
+    val soulboundPairs: MutableMap<UUID, UUID>
 }
 
 fun ServerLevel.getActivePlayers() = this.playerData.activePlayers.shuffled().mapNotNull(this.server.playerList::getPlayer)
@@ -123,5 +127,9 @@ internal interface PlayerDataHolder : PlayerDataExposer {
 
     override fun onRoundEnd() {
         activePlayerData.forEach { it.onRoundEnd() }
+    }
+
+    override fun getSoulboundPlayerID(playerID: UUID): UUID? {
+        return soulboundPairs[playerID]
     }
 }
