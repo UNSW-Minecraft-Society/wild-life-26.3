@@ -1,11 +1,13 @@
 package mcsoc.wildlife.datatrackers.playerdata
 
 import com.mojang.serialization.Codec
+import com.mojang.serialization.codecs.ListCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.datatrackers.timer.MutableTimeHolder
 import mcsoc.wildlife.utils.CODEC
 import mcsoc.wildlife.utils.ticks
+import net.minecraft.core.UUIDUtil
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.player.Player
 import java.util.*
@@ -96,6 +98,17 @@ class PlayerData(val playerName: String) {
         "  lifestate: ${lifestate}\n"
 }
 
+class SoulboundGroup(val playerIDs: List<UUID>, val isTeleporting: Boolean) {
+    companion object {
+        val CODEC: Codec<SoulboundGroup> = RecordCodecBuilder.create{it.group(
+            UUIDUtil.STRING_CODEC.listOf()
+                .fieldOf("player_ids")
+                .forGetter(SoulboundGroup::playerIDs),
+            Codec.BOOL.fieldOf("is_teleporting").forGetter(SoulboundGroup::isTeleporting)
+        ).apply(it, ::SoulboundGroup)}
+    }
+    val size = playerIDs.size
+}
 
 interface PlayerDataExposer {
     val player_data: Map<UUID, PlayerData>
@@ -109,9 +122,10 @@ interface PlayerDataExposer {
     val activePlayerData: Iterable<PlayerData>
         get() = player_data.filter{it.key in activePlayers}.values
 
+    fun getSoulboundPlayerGroup(playerID: UUID): SoulboundGroup?
     fun getSoulboundPlayerID(playerID: UUID): UUID?
 
-    val soulboundPairs: MutableMap<UUID, UUID>
+    val soulboundGroups: MutableCollection<SoulboundGroup>
 }
 
 fun ServerLevel.getActivePlayers() = this.playerData.activePlayers.shuffled().mapNotNull(this.server.playerList::getPlayer)
@@ -129,7 +143,13 @@ internal interface PlayerDataHolder : PlayerDataExposer {
         activePlayerData.forEach { it.onRoundEnd() }
     }
 
+    override fun getSoulboundPlayerGroup(playerID: UUID): SoulboundGroup? = soulboundGroups.find { it.playerIDs.contains(playerID) }
+
     override fun getSoulboundPlayerID(playerID: UUID): UUID? {
-        return soulboundPairs[playerID]
+        val groupIDs = getSoulboundPlayerGroup(playerID)?.playerIDs
+        val index = groupIDs?.indexOf(playerID)
+        return if (index != null && index != -1) {
+            groupIDs[(index + 1) % groupIDs.size]
+        } else null
     }
 }
