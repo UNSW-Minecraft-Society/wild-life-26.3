@@ -18,14 +18,18 @@ object WildLifeClient : ClientModInitializer {
 		// runs as soon as the client is in a mod-load-ready state.
 		LOGGER.info("Hello Fabric client!")
 
-        ClientCommandRegistrationCallback.EVENT.register {dispatcher, buildContext -> dispatcher.register(
-            ClientCommands.literal("debug123").executes { ctx ->
-				val jumpKey = Minecraft.getInstance().options.keyJump
-				jumpKey.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_M))
-                KeyMapping.resetMapping()
-                
-				1
-            }
-        )}
+		val oldJumpKey: KeyMapping? = null
+		
+        ClientCommandRegistrationCallback.EVENT.register {dispatcher, buildContext -> {
+        	dispatcher.register(
+				ClientCommands.literal("debug123").executes { ctx ->
+					val jumpKey = Minecraft.getInstance().options.keyJump
+					jumpKey.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_M))
+					KeyMapping.resetMapping()
+					
+					1
+				}
+			)}
+        }
 	}
 }
