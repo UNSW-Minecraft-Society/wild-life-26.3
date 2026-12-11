@@ -5,7 +5,9 @@
 	"mixins": [
 		"ExampleMixin",
 		"EntityNameTagMixin",
-		"PlayerNameTagColourMixin"
+		"PlayerNameTagColourMixin",
+		"PlayerMovementMixin",
+		"PlayerMovementPacketMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
