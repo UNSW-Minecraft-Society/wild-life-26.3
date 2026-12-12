@@ -5,7 +5,10 @@ import mcsoc.wildlife.datatrackers.playerdata.SoulboundGroup
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+import java.util.UUID
+import kotlin.collections.chunked
 import kotlin.math.sqrt
+import kotlin.random.Random
 
 fun initSoulbound(level: ServerLevel) {
     level.playerData.soulboundGroups.clear()
@@ -24,7 +27,12 @@ fun terminateSoulbound(level: ServerLevel) {
 }
 
 fun tickSoulbound(level: ServerLevel) {
+    updateSoulboundGroups(level)
     val soulboundGroups = level.playerData.soulboundGroups
+    for (group in soulboundGroups) {
+        if (!group.isTeleporting && Random.nextDouble() < calculateGroupTPFrequency(level, group))
+            scheduleGroupTP(level, group)
+    }
 }
 
 fun onDeathSoulbound(level: ServerLevel, killed: ServerPlayer) {
@@ -44,17 +52,37 @@ private fun shuffleSoulboundGroups(level: ServerLevel) {
     val activePlayerIDs = level.playerData.activePlayers.shuffled()
     val soulboundGroups = level.playerData.soulboundGroups
     soulboundGroups.clear()
-    if (activePlayerIDs.size % 2 == 0) {
-        for (pair in activePlayerIDs.chunked(2)) {
+    soulboundGroups.addAll(groupPlayerIDs(activePlayerIDs))
+}
+
+// updates soulbound groups to pair up any new players
+private fun updateSoulboundGroups(level: ServerLevel) {
+    val playerData = level.playerData
+    val activePlayerIDs = playerData.activePlayers.shuffled()
+    val soulboundGroups = playerData.soulboundGroups
+    soulboundGroups.removeAll { it.size != 2 }
+    val unpairedPlayerIDs = activePlayerIDs.filter { playerData.getSoulboundPlayerGroup(it) == null }
+    soulboundGroups.addAll(groupPlayerIDs(unpairedPlayerIDs))
+}
+
+private fun groupPlayerIDs(playerIDs: List<UUID>): List<SoulboundGroup> {
+    val soulboundGroups = mutableListOf<SoulboundGroup>()
+    if (playerIDs.size % 2 == 0) {
+        for (pair in playerIDs.chunked(2)) {
             soulboundGroups.add(SoulboundGroup(pair, false))
         }
-    } else if (activePlayerIDs.size > 1) {
-        for (pair in activePlayerIDs.dropLast(3).chunked(2)) {
+    } else if (playerIDs.size > 1) {
+        for (pair in playerIDs.dropLast(3).chunked(2)) {
             soulboundGroups.add(SoulboundGroup(pair, false))
         }
         // (Thoust Worms aren't the only Battle Throuple in town Nowe...)
-        soulboundGroups.add(SoulboundGroup(activePlayerIDs.takeLast(3), true))
+        soulboundGroups.add(SoulboundGroup(playerIDs.takeLast(3), true))
     }
+    return soulboundGroups
+}
+
+private fun scheduleGroupTP(level: ServerLevel, group: SoulboundGroup) {
+
 }
 
 private fun calculateGroupTPFrequency(level: ServerLevel, group: SoulboundGroup): Double {
@@ -62,5 +90,5 @@ private fun calculateGroupTPFrequency(level: ServerLevel, group: SoulboundGroup)
     // gets list of distances between unique position pairs
     val distances = positions.flatMapIndexed { index, pos1 -> positions.subList(index + 1, group.size).map { pos2 -> pos1.distanceTo(pos2) } }
     val meanDistance = distances.sum() / distances.size
-    return meanDistance / 5000 // this function should probably be tweaked a lot with testig
+    return meanDistance / 100000 // this function should probably be tweaked a lot with testig
 }
