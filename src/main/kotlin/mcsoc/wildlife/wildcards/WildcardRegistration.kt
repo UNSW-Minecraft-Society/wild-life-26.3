@@ -45,8 +45,8 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
         override fun terminate(level: ServerLevel) = terminateSoulbound(level)
         override fun tick(level: ServerLevel) = tickSoulbound(level)
         override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) {
+            onDeathSoulbound(level, killed)
         }
-        // Will add onPlayerDeath here asw
     }
     
     sealed class DatapackWildcard(namespace: String) : Wildcard(namespace) {

@@ -98,13 +98,14 @@ class PlayerData(val playerName: String) {
         "  lifestate: ${lifestate}\n"
 }
 
-class SoulboundGroup(val playerIDs: List<UUID>, val isTeleporting: Boolean) {
+class SoulboundGroup(val playerIDs: List<UUID>, val isTeleporting: Boolean = false, val isDying: Boolean = false) {
     companion object {
         val CODEC: Codec<SoulboundGroup> = RecordCodecBuilder.create{it.group(
             UUIDUtil.STRING_CODEC.listOf()
                 .fieldOf("player_ids")
                 .forGetter(SoulboundGroup::playerIDs),
-            Codec.BOOL.fieldOf("is_teleporting").forGetter(SoulboundGroup::isTeleporting)
+            Codec.BOOL.fieldOf("is_teleporting").forGetter(SoulboundGroup::isTeleporting),
+            Codec.BOOL.fieldOf("is_dying").forGetter(SoulboundGroup::isDying)
         ).apply(it, ::SoulboundGroup)}
     }
     val size = playerIDs.size

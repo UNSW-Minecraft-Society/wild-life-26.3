@@ -4,6 +4,8 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import mcsoc.wildlife.datatrackers.eventScheduler
+import mcsoc.wildlife.datatrackers.gameevents.GameEvent.GameStartCounterEvent
+import mcsoc.wildlife.datatrackers.gameevents.GameEvent.GameStartCounterEvent.Companion.INTERVAL
 import mcsoc.wildlife.datatrackers.gameevents.GameEvent.PlayerTPEvent
 import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.gameeffects.endCurrentRound
@@ -15,6 +17,7 @@ import mcsoc.wildlife.wildcards.TP_POINT_AWARD
 import net.minecraft.core.UUIDUtil
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.phys.Vec3
@@ -153,6 +156,7 @@ sealed class GameEvent(protected val triggerTime: Duration, private val id: Stri
     class PlayerTPEvent private constructor(triggerTime: Duration, playerID: UUID, private val pos: Vec3) :
         PlayerScheduledGameEvent<PlayerTPEvent>(triggerTime, id, playerID) {
 
+        constructor(triggerTime: Duration, playerID: UUID, pos: Vec3, _d: Unit = Unit) : this(triggerTime, playerID, pos)
         companion object : GameEventCompanion<PlayerTPEvent> {
             override val id: String = "playerTP"
             override val codec: MapCodec<PlayerTPEvent> = RecordCodecBuilder.mapCodec {it.group(
@@ -169,6 +173,7 @@ sealed class GameEvent(protected val triggerTime: Duration, private val id: Stri
             player: Player
         ) {
             player.teleportTo(pos.x, pos.y, pos.z)
+            if (player is ServerPlayer) player.sendSound(SoundEvents.PLAYER_TELEPORT)
             level.playerData.getPlayerData(player).scorePoints(TP_POINT_AWARD)
         }
 
