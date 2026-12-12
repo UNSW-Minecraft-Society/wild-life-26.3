@@ -175,6 +175,7 @@ sealed class GameEvent(protected val triggerTime: Duration, private val id: Stri
             player.teleportTo(pos.x, pos.y, pos.z)
             if (player is ServerPlayer) player.sendSound(SoundEvents.PLAYER_TELEPORT)
             level.playerData.getPlayerData(player).scorePoints(TP_POINT_AWARD)
+            level.playerData.getSoulboundPlayerGroup(player.uuid)?.isTeleporting = false
         }
 
         override fun createEvent(triggerTime: Duration, playerID: UUID) = PlayerTPEvent(triggerTime, playerID, pos)

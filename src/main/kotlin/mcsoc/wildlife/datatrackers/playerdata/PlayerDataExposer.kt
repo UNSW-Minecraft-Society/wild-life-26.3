@@ -98,7 +98,7 @@ class PlayerData(val playerName: String) {
         "  lifestate: ${lifestate}\n"
 }
 
-class SoulboundGroup(val playerIDs: List<UUID>, val isTeleporting: Boolean = false, val isDying: Boolean = false) {
+class SoulboundGroup(val playerIDs: List<UUID>, var isTeleporting: Boolean = false, var isDying: Boolean = false) {
     companion object {
         val CODEC: Codec<SoulboundGroup> = RecordCodecBuilder.create{it.group(
             UUIDUtil.STRING_CODEC.listOf()

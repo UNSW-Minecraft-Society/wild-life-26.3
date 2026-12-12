@@ -38,20 +38,25 @@ fun tickSoulbound(level: ServerLevel) {
     val soulboundGroups = level.playerData.soulboundGroups
     for (group in soulboundGroups) {
         if (!group.isTeleporting && Random.nextDouble() < calculateGroupTPFrequency(level, group))
+            group.isTeleporting = true
             scheduleGroupTP(level, group)
     }
 }
 
 fun onDeathSoulbound(level: ServerLevel, killed: ServerPlayer) {
     val group = level.playerData.getSoulboundPlayerGroup(killed.uuid) ?: return
-    for (uuid in group.playerIDs) {
-        val player = level.getPlayerByUUID(uuid)
-        if (player != null) {
-            player.kill(level)
-            player.sendSystemMessage(Component.literal("Oops! Seems like the person you were soulbound to has died."))
-        } else {
-            // will do impending death here later
+    if (!group.isDying) {
+        group.isDying = true
+        for (uuid in group.playerIDs) {
+            val player = level.getPlayerByUUID(uuid)
+            if (player != null) {
+                player.kill(level)
+                player.sendSystemMessage(Component.literal("Oops! Seems like the person you were soulbound to has died."))
+            } else {
+                // will do impending death here later
+            }
         }
+        group.isDying = false
     }
 }
 
