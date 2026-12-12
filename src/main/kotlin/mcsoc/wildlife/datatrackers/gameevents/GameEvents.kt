@@ -4,15 +4,21 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import mcsoc.wildlife.datatrackers.eventScheduler
+import mcsoc.wildlife.datatrackers.gameevents.GameEvent.PlayerTPEvent
 import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.gameeffects.endCurrentRound
 import mcsoc.wildlife.gameeffects.startActiveCard
 import mcsoc.wildlife.utils.CODEC
 import mcsoc.wildlife.utils.sendSound
 import mcsoc.wildlife.utils.sendTitle
+import mcsoc.wildlife.wildcards.TP_POINT_AWARD
+import net.minecraft.core.UUIDUtil
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.sounds.SoundEvents
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.phys.Vec3
+import java.util.UUID
 import kotlin.reflect.KClass
 import kotlin.reflect.full.companionObjectInstance
 import kotlin.time.Duration
@@ -79,6 +85,26 @@ sealed class GameEvent(protected val triggerTime: Duration, private val id: Stri
             }
         }
     }
+
+    /**
+     * Class to represent game events which buffer till a player is online.
+     */
+    sealed class PlayerScheduledGameEvent<T: GameEvent>(triggerTime: Duration, id: String, protected val playerID: UUID) : GameEvent(triggerTime, id) {
+        protected abstract fun recurseTrigger(level: ServerLevel)
+        protected abstract fun concludeTrigger(level: ServerLevel, player: Player)
+
+        protected abstract fun createEvent(triggerTime: Duration, playerID: UUID): PlayerScheduledGameEvent<T>
+
+        override fun trigger(level: ServerLevel) {
+            val player = level.getPlayerByUUID(playerID)
+            if (player == null) {
+                recurseTrigger(level)
+                level.eventScheduler.queueEvent(createEvent(triggerTime + 1.seconds, playerID))
+            } else {
+                concludeTrigger(level, player)
+            }
+        }
+    }
     
     class GameStartCounterEvent private constructor(triggerTime: Duration, count: Long) :
         RecursiveGameEvent<GameStartCounterEvent>(triggerTime, id, count, INTERVAL) {
@@ -122,5 +148,31 @@ sealed class GameEvent(protected val triggerTime: Duration, private val id: Stri
         override fun trigger(level: ServerLevel) {
             level.endCurrentRound()
         }
+    }
+
+    class PlayerTPEvent private constructor(triggerTime: Duration, playerID: UUID, private val pos: Vec3) :
+        PlayerScheduledGameEvent<PlayerTPEvent>(triggerTime, id, playerID) {
+
+        companion object : GameEventCompanion<PlayerTPEvent> {
+            override val id: String = "playerTP"
+            override val codec: MapCodec<PlayerTPEvent> = RecordCodecBuilder.mapCodec {it.group(
+                Duration.CODEC.fieldOf("time").forGetter(PlayerTPEvent::triggerTime),
+                UUIDUtil.STRING_CODEC.fieldOf("player_id").forGetter(PlayerTPEvent::playerID),
+                Vec3.CODEC.fieldOf("pos").forGetter(PlayerTPEvent::pos)
+            ).apply(it, ::PlayerTPEvent)}
+        }
+
+        override fun recurseTrigger(level: ServerLevel) {}
+
+        override fun concludeTrigger(
+            level: ServerLevel,
+            player: Player
+        ) {
+            player.teleportTo(pos.x, pos.y, pos.z)
+            level.playerData.getPlayerData(player).scorePoints(TP_POINT_AWARD)
+        }
+
+        override fun createEvent(triggerTime: Duration, playerID: UUID) = PlayerTPEvent(triggerTime, playerID, pos)
+
     }
 }
