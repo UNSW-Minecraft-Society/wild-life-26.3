@@ -4,7 +4,8 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"ExampleClientMixin",
-		"ClientPacketListenerMixin"
+		"ClientPacketListenerMixin",
+		"ControlScreenMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
