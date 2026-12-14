@@ -80,6 +80,7 @@ fun registerCommands() {
             .executes(CommandActions::querySessionTime)
         ))
         .then(Commands.literal("setPlayerTracking")
+            .requires(checkSourceRunnerPerms)
             .then(SOURCE_PLAYER_ARGUMENT_NODE
                 .then(TARGET_PLAYER_ARGUMENT_NODE
                     .executes(CommandActions::setPlayerTracking)
@@ -87,6 +88,7 @@ fun registerCommands() {
             )
         )
         .then(Commands.literal("resetPlayerTracking")
+            .requires(checkSourceRunnerPerms)
             .then(SOURCE_PLAYER_ARGUMENT_NODE
                 .executes(CommandActions::resetPlayerTracking)
             )
@@ -95,6 +97,9 @@ fun registerCommands() {
             .then(TARGET_PLAYER_ARGUMENT_NODE
                 .executes(CommandActions::startTracking)
             )
+        )
+        .then(Commands.literal("trackNearest")
+            .executes(CommandActions::trackNearest)
         )
         .then(Commands.literal("stopTracking")
             .executes(CommandActions::stopTracking)

@@ -58,7 +58,18 @@ object CommandActions {
         val targetPlayer = EntityArgument.getPlayer(ctx, TARGET_PLAYER_ARGUMENT)
         source.sendSystemMessage(Component.literal("Now tracking ${targetPlayer.scoreboardName}"))
 
-        PlayerTracker.track(source.level, sourcePlayer, targetPlayer)
+        PlayerTracker.tryTrack(source.level, sourcePlayer, targetPlayer)
+        return 1
+    }
+
+    fun trackNearest(ctx: CommandContext<CommandSourceStack>): Int {
+        val source = ctx.source
+        val sourcePlayer = ctx.source.player ?: run {
+            ctx.source.sendFailure(Component.literal("This command must be run by a player!"))
+            return 1
+        }
+
+        PlayerTracker.trackNearest(source.level, sourcePlayer)
         return 1
     }
 
