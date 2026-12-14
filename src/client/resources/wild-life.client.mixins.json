@@ -5,7 +5,9 @@
 	"client": [
 		"ExampleClientMixin",
 		"ClientPacketListenerMixin",
-		"ControlScreenMixin"
+		"ControlScreenMixin",
+		"KeyEntryAccessor",
+		"KeyEntryMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
