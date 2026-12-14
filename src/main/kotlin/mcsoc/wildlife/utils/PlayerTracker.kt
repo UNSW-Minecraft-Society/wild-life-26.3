@@ -18,11 +18,11 @@ fun untrack(level: ServerLevel, source: ServerPlayer) {
 
 fun tickTracker(level: ServerLevel) {
     level.playerData.activePlayers.forEach {
-        val player = (level.getPlayerByUUID(it) ?: return@forEach) as ServerPlayer
+        val player = (level.getPlayerInAnyDimension(it) ?: return@forEach) as ServerPlayer
 
         val trackedPlayer = level.playerData.getPlayerData(it).trackedPlayer
         if (trackedPlayer != null) {
-            val targetPlayer = level.getPlayerByUUID(trackedPlayer)
+            val targetPlayer = level.getPlayerInAnyDimension(trackedPlayer)
             if (targetPlayer != null) {
                 val targetDimension = targetPlayer.level().dimension()
                 val dimensionString = when (targetDimension) {
