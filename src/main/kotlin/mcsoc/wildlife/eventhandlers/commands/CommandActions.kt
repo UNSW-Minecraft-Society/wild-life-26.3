@@ -3,27 +3,40 @@ package mcsoc.wildlife.eventhandlers.commands
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
 import mcsoc.wildlife.WildLife
+import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.gameeffects.endCurrentRound
 import mcsoc.wildlife.gameeffects.startCountdown
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.network.chat.Component
 import net.minecraft.commands.arguments.EntityArgument
-import net.minecraft.network.chat.Component
 
 
 object CommandActions {
     fun example(ctx: CommandContext<CommandSourceStack>): Int {
         WildLife.LOGGER.info("example command")
+        return 1
+    }
+
     fun test(ctx: CommandContext<CommandSourceStack>): Int {
         return 1
     }
 
     fun track(ctx: CommandContext<CommandSourceStack>): Int {
         val source = ctx.source
-//        val trackerPlayerData = source.level.player_data[EntityArgument.getPlayer(ctx, PLAYER_ARGUMENT).uuid]
-//        source.sendSystemMessage(Component.literal("$trackerPlayerData"))
-//        val trackedPlayerData = bruh
+        val sourcePlayer = EntityArgument.getPlayer(ctx, SOURCE_PLAYER_ARGUMENT)
+        val targetPlayer = EntityArgument.getPlayer(ctx, TARGET_PLAYER_ARGUMENT)
+        source.sendSystemMessage(Component.literal("${sourcePlayer.name} is tracking ${targetPlayer.name}"))
 
+        mcsoc.wildlife.utils.track(source.level, sourcePlayer, targetPlayer)
+        return 1
+    }
+
+    fun untrack(ctx: CommandContext<CommandSourceStack>): Int {
+        val source = ctx.source
+        val sourcePlayer = EntityArgument.getPlayer(ctx, SOURCE_PLAYER_ARGUMENT)
+        source.sendSystemMessage(Component.literal("${sourcePlayer.name} is no longer tracking anyone"))
+
+        mcsoc.wildlife.utils.untrack(source.level, sourcePlayer)
         return 1
     }
 

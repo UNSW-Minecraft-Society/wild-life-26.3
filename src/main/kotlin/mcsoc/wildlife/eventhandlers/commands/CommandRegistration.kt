@@ -20,8 +20,11 @@ internal const val WILDCARD_ARGUMENT = DATAPACK_ARGUMENT
 private val WILDCARD_ARG get() = Commands.argument(WILDCARD_ARGUMENT, StringArgumentType.word())
     .suggests(WildcardSuggestionProvider())
 
-internal const val PLAYER_ARGUMENT = "player"
-private val PLAYER_ARGUMENT_NODE get() = Commands.argument(PLAYER_ARGUMENT, EntityArgument.player())
+internal const val SOURCE_PLAYER_ARGUMENT = "sourcePlayer"
+private val SOURCE_PLAYER_ARGUMENT_NODE get() = Commands.argument(SOURCE_PLAYER_ARGUMENT, EntityArgument.player())
+
+internal const val TARGET_PLAYER_ARGUMENT = "targetPlayer"
+private val TARGET_PLAYER_ARGUMENT_NODE get() = Commands.argument(TARGET_PLAYER_ARGUMENT, EntityArgument.player())
 
 
 fun registerCommands() {
@@ -41,10 +44,15 @@ fun registerCommands() {
             )
         )
         .then(Commands.literal("track")
-            .then(PLAYER_ARGUMENT_NODE
-                .then(PLAYER_ARGUMENT_NODE
+            .then(SOURCE_PLAYER_ARGUMENT_NODE
+                .then(TARGET_PLAYER_ARGUMENT_NODE
                     .executes(CommandActions::track)
                 )
+            )
+        )
+        .then(Commands.literal("untrack")
+            .then(SOURCE_PLAYER_ARGUMENT_NODE
+                .executes(CommandActions::untrack)
             )
         )
     )}

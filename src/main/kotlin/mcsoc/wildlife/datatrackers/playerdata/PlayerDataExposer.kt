@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Player
 import java.util.*
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import net.minecraft.core.UUIDUtil
 
 
 val POINT_TIME_REQUIREMENT = 30.minutes
@@ -23,6 +24,7 @@ class PlayerData(val playerName: String) {
             Codec.INT.fieldOf("multiplier").forGetter(PlayerData::multiplier),
             LifeState.CODEC.fieldOf("lifestate").forGetter(PlayerData::lifestate),
             Duration.CODEC.fieldOf("timer").forGetter { p -> p.timer.time },
+            UUIDUtil.CODEC.fieldOf("trackedPlayer").forGetter(PlayerData::trackedPlayer),
         ).apply(it, ::PlayerData)}
     }
     
@@ -35,12 +37,15 @@ class PlayerData(val playerName: String) {
         override fun tick() { time += 1.ticks }
         override fun reset() { time = Duration.ZERO }
     }
+
+    var trackedPlayer: UUID? = null
     
-    private constructor(playerName: String, points: Int, multiplier: Int, lifestate: LifeState, timer: Duration) : this(playerName) {
+    private constructor(playerName: String, points: Int, multiplier: Int, lifestate: LifeState, timer: Duration, trackedPlayer: UUID) : this(playerName) {
         this.points = points
         this.multiplier = multiplier
         this.lifestate = lifestate
         this.timer.time = timer
+        this.trackedPlayer = trackedPlayer
     }
     
     fun onDeath() {
@@ -56,6 +61,7 @@ class PlayerData(val playerName: String) {
         points = 0
         multiplier = 1
         lifestate = LifeState.Green
+        trackedPlayer = null
     }
     
     // should be only ticked when active (from level.tickgame())
@@ -85,6 +91,7 @@ class PlayerData(val playerName: String) {
         multiplier = 1
         lifestate = LifeState.Green
         pointsThisRound = 0
+        trackedPlayer = null
     }
     
     override fun toString(): String = 
@@ -93,7 +100,8 @@ class PlayerData(val playerName: String) {
         "  points: ${points}\n" +
         "  round points: ${pointsThisRound}\n" +
         "  multiplier: ${multiplier}\n" +
-        "  lifestate: ${lifestate}\n"
+        "  lifestate: ${lifestate}\n" +
+        "  tracking: ${trackedPlayer}\n"
 }
 
 
