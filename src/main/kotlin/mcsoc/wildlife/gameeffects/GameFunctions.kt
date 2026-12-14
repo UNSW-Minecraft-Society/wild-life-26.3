@@ -8,7 +8,7 @@ import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.datatrackers.playerdata.LifeState
 import mcsoc.wildlife.datatrackers.playerdata.getActivePlayers
 import mcsoc.wildlife.datatrackers.scoreboardDisplay
-import mcsoc.wildlife.utils.tickTracker
+import mcsoc.wildlife.utils.PlayerTracker
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
@@ -81,7 +81,7 @@ fun ServerLevel.tickGame() {
             it.tickTimer() 
         }
 
-        tickTracker(this)
+        PlayerTracker.tickTracker(this)
     }
 }
 

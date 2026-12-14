@@ -79,17 +79,25 @@ fun registerCommands() {
         .then(Commands.literal("time").then(Commands.literal("get")
             .executes(CommandActions::querySessionTime)
         ))
-        .then(Commands.literal("track")
+        .then(Commands.literal("setPlayerTracking")
             .then(SOURCE_PLAYER_ARGUMENT_NODE
                 .then(TARGET_PLAYER_ARGUMENT_NODE
-                    .executes(CommandActions::track)
+                    .executes(CommandActions::setPlayerTracking)
                 )
             )
         )
-        .then(Commands.literal("untrack")
+        .then(Commands.literal("resetPlayerTracking")
             .then(SOURCE_PLAYER_ARGUMENT_NODE
-                .executes(CommandActions::untrack)
+                .executes(CommandActions::resetPlayerTracking)
             )
+        )
+        .then(Commands.literal("startTracking")
+            .then(TARGET_PLAYER_ARGUMENT_NODE
+                .executes(CommandActions::startTracking)
+            )
+        )
+        .then(Commands.literal("stopTracking")
+            .executes(CommandActions::stopTracking)
         )
     )}
 }

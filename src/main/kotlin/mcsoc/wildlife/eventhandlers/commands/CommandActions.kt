@@ -12,10 +12,10 @@ import mcsoc.wildlife.gameeffects.endCurrentRound
 import mcsoc.wildlife.gameeffects.startCountdown
 import mcsoc.wildlife.utils.inWholeTicks
 import mcsoc.wildlife.utils.ticks
+import mcsoc.wildlife.utils.PlayerTracker
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.network.chat.Component
-import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.server.level.ServerLevel
 import java.util.UUID
 
@@ -30,22 +30,47 @@ object CommandActions {
         return 1
     }
 
-    fun track(ctx: CommandContext<CommandSourceStack>): Int {
+    fun setPlayerTracking(ctx: CommandContext<CommandSourceStack>): Int {
         val source = ctx.source
         val sourcePlayer = EntityArgument.getPlayer(ctx, SOURCE_PLAYER_ARGUMENT)
         val targetPlayer = EntityArgument.getPlayer(ctx, TARGET_PLAYER_ARGUMENT)
         source.sendSystemMessage(Component.literal("${sourcePlayer.name} is tracking ${targetPlayer.name}"))
 
-        mcsoc.wildlife.utils.track(source.level, sourcePlayer, targetPlayer)
+        PlayerTracker.track(source.level, sourcePlayer, targetPlayer)
         return 1
     }
 
-    fun untrack(ctx: CommandContext<CommandSourceStack>): Int {
+    fun resetPlayerTracking(ctx: CommandContext<CommandSourceStack>): Int {
         val source = ctx.source
         val sourcePlayer = EntityArgument.getPlayer(ctx, SOURCE_PLAYER_ARGUMENT)
         source.sendSystemMessage(Component.literal("${sourcePlayer.name} is no longer tracking anyone"))
 
-        mcsoc.wildlife.utils.untrack(source.level, sourcePlayer)
+        PlayerTracker.untrack(source.level, sourcePlayer)
+        return 1
+    }
+
+    fun startTracking(ctx: CommandContext<CommandSourceStack>): Int {
+        val source = ctx.source
+        val sourcePlayer = ctx.source.player ?: run {
+            ctx.source.sendFailure(Component.literal("This command must be run by a player!"))
+            return 1
+        }
+        val targetPlayer = EntityArgument.getPlayer(ctx, TARGET_PLAYER_ARGUMENT)
+        source.sendSystemMessage(Component.literal("Now tracking ${targetPlayer.scoreboardName}"))
+
+        PlayerTracker.track(source.level, sourcePlayer, targetPlayer)
+        return 1
+    }
+
+    fun stopTracking(ctx: CommandContext<CommandSourceStack>): Int {
+        val source = ctx.source
+        val sourcePlayer = ctx.source.player ?: run {
+            ctx.source.sendFailure(Component.literal("This command must be run by a player!"))
+            return 1
+        }
+        source.sendSystemMessage(Component.literal("No longer tracking anyone"))
+
+        PlayerTracker.untrack(source.level, sourcePlayer)
         return 1
     }
 
