@@ -1,14 +1,23 @@
 package mcsoc.wildlife.eventhandlers.commands
 
+import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
 import mcsoc.wildlife.WildLife
 import mcsoc.wildlife.datatrackers.playerData
+import mcsoc.wildlife.datatrackers.gameClock
+import mcsoc.wildlife.datatrackers.gameState
+import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.gameeffects.endCurrentRound
 import mcsoc.wildlife.gameeffects.startCountdown
+import mcsoc.wildlife.utils.inWholeTicks
+import mcsoc.wildlife.utils.ticks
 import net.minecraft.commands.CommandSourceStack
+import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.network.chat.Component
 import net.minecraft.commands.arguments.EntityArgument
+import net.minecraft.server.level.ServerLevel
+import java.util.UUID
 
 
 object CommandActions {
@@ -78,5 +87,54 @@ object CommandActions {
 
             1 - it
         }
+    }
+
+    fun querySelfPoints(ctx: CommandContext<CommandSourceStack>): Int {
+        val player = ctx.source.player ?: run {
+            ctx.source.sendFailure(Component.literal("This command must be run by a player!"))
+            return 1
+        }
+        val level = ctx.source.level
+        val points = level.playerData.getPlayerData(player).pointsThisRound
+        ctx.source.sendSystemMessage(Component.literal("You have $points Session Points."))
+
+        return 0
+    }
+    fun queryPlayerPoints(ctx: CommandContext<CommandSourceStack>): Int {
+        val player = EntityArgument.getPlayer(ctx, PLAYER_ARGUMENT)
+        val level = ctx.source.level
+        val points = level.playerData.getPlayerData(player).pointsThisRound
+        ctx.source.sendSystemMessage(Component.empty().append(player.displayName).append(" has $points Session Points."))
+
+        return 0
+    }
+
+    private fun ServerLevel.addPoints(player: UUID, points: Int) {
+        this.playerData.getPlayerData(player).pointsThisRound += points
+    }
+
+    fun addPointsToPlayer(ctx: CommandContext<CommandSourceStack>): Int {
+        val player = EntityArgument.getPlayer(ctx, PLAYER_ARGUMENT)
+        val pointsDelta = IntegerArgumentType.getInteger(ctx, POINTS_ARGUMENT)
+        ctx.source.level.addPoints(player.uuid, pointsDelta)
+        ctx.source.sendSuccess({Component.literal("Awarded $pointsDelta Session Points to ").append(player.displayName).append(".")}, true)
+
+        return 0
+    }
+
+    fun removePointsFromPlayer(ctx: CommandContext<CommandSourceStack>): Int {
+        val player = EntityArgument.getPlayer(ctx, PLAYER_ARGUMENT)
+        val pointsDelta = IntegerArgumentType.getInteger(ctx, POINTS_ARGUMENT)
+        ctx.source.level.addPoints(player.uuid, -pointsDelta)
+        ctx.source.sendSuccess({Component.literal("Removed $pointsDelta Session Points from ").append(player.displayName).append(".")}, true)
+
+        return 0
+    }
+
+    fun querySessionTime(ctx: CommandContext<CommandSourceStack>): Int {
+        val time = ctx.source.level.gameState.ticks
+
+        ctx.source.sendSystemMessage(Component.literal("The session has progressed $time ticks"))
+        return 0
     }
 }
