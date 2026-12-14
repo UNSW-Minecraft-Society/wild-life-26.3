@@ -14,6 +14,7 @@ import net.minecraft.client.gui.screens.options.controls.ControlsScreen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+
 import mcsoc.wildlife.client.datatrackers.ClientData;
 import mcsoc.wildlife.WildLife;
 
@@ -45,7 +46,6 @@ public abstract class ControlScreenMixin extends OptionsSubScreen {
     
     @ModifyArg(method = "addOptions", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/Button;builder(Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/components/Button$OnPress;)Lnet/minecraft/client/gui/components/Button$Builder;"), index = 1)
     public Button.OnPress redirectKeybindScreen(final Button.OnPress onPress) {
-        WildLife.LOGGER.info("redirect AAAAAAA");
         return (_ -> this.minecraft.gui.setScreen(new LockedKeybindsScreen(this, this.options)));
     }
 }
