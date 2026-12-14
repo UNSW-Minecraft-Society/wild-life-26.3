@@ -27,18 +27,6 @@ object CommandActions {
     fun startWildcard(ctx: CommandContext<CommandSourceStack>): Int {
         val datapack = StringArgumentType.getString(ctx, DATAPACK_ARGUMENT)
 
-        // val out1 = runFunction(datapack, "interface/initialise", ctx.source)
-        // if (!out1) {
-        //     ctx.source.sendFailure(Component.literal("Function initialise doesn't exist"))
-        //     return 0
-        // }
-        
-        // val out2 = runFunction(datapack, "interface/start", ctx.source)
-        // if (!out2) {
-        //     ctx.source.sendFailure(Component.literal("Function start doesn't exist"))
-        //     return 0
-        // }
-        
         return ctx.source.level.startCountdown(datapack).let{
             // TODO add more branches if
             when (it) {
@@ -71,17 +59,17 @@ object CommandActions {
         }
         val level = ctx.source.level
         val points = level.playerData.getPlayerData(player).pointsThisRound
-        ctx.source.sendSystemMessage(Component.literal("You have $points Session Points."))
+        ctx.source.sendSuccess({Component.literal("You have $points Session Points.")}, false)
         
-        return 0
+        return points
     }
     fun queryPlayerPoints(ctx: CommandContext<CommandSourceStack>): Int {
         val player = EntityArgument.getPlayer(ctx, PLAYER_ARGUMENT)
         val level = ctx.source.level
         val points = level.playerData.getPlayerData(player).pointsThisRound
-        ctx.source.sendSystemMessage(Component.empty().append(player.displayName).append(" has $points Session Points."))
+        ctx.source.sendSuccess({Component.empty().append(player.displayName).append(" has $points Session Points.")}, false)
         
-        return 0
+        return points
     }
     
     private fun ServerLevel.addPoints(player: UUID, points: Int) {
@@ -109,7 +97,7 @@ object CommandActions {
     fun querySessionTime(ctx: CommandContext<CommandSourceStack>): Int {
         val time = ctx.source.level.gameState.ticks
         
-        ctx.source.sendSystemMessage(Component.literal("The session has progressed $time ticks"))
-        return 0
+        ctx.source.sendSuccess({ Component.literal("The session has progressed $time ticks") }, false)
+        return time
     }
 }
