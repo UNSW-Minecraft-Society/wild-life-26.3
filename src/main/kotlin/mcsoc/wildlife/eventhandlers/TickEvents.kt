@@ -2,6 +2,7 @@ package mcsoc.wildlife.eventhandlers
 
 import mcsoc.wildlife.datatrackers.eventScheduler
 import mcsoc.wildlife.datatrackers.gameClock
+import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.gameeffects.tickGame
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 
@@ -13,7 +14,12 @@ fun registerTickEvents() {
 }
 
 fun registerGameClockTick() {
-    ServerTickEvents.START_LEVEL_TICK.register{ it.gameClock.tick() }
+    ServerTickEvents.START_LEVEL_TICK.register{ 
+        it.gameClock.tick()
+        if (it.gameState.phase.isActive) {
+            it.gameState.tick()
+        }
+    }
 }
 
 fun registerGameEventsTick() {

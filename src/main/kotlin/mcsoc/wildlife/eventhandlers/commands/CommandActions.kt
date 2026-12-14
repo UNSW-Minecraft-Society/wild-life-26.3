@@ -4,9 +4,13 @@ import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
 import mcsoc.wildlife.WildLife
+import mcsoc.wildlife.datatrackers.gameClock
+import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.gameeffects.endCurrentRound
 import mcsoc.wildlife.gameeffects.startCountdown
+import mcsoc.wildlife.utils.inWholeTicks
+import mcsoc.wildlife.utils.ticks
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.network.chat.Component
@@ -99,6 +103,13 @@ object CommandActions {
         ctx.source.level.addPoints(player.uuid, -pointsDelta)
         ctx.source.sendSuccess({Component.literal("Removed $pointsDelta Session Points from ").append(player.displayName).append(".")}, true)
         
+        return 0
+    }
+    
+    fun querySessionTime(ctx: CommandContext<CommandSourceStack>): Int {
+        val time = ctx.source.level.gameState.ticks
+        
+        ctx.source.sendSystemMessage(Component.literal("The session has progressed $time ticks"))
         return 0
     }
 }

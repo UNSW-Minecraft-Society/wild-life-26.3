@@ -70,5 +70,8 @@ fun registerCommands() {
                 )
             )
         )
+        .then(Commands.literal("time").then(Commands.literal("get")
+            .executes(CommandActions::querySessionTime)
+        ))
     )}
 }
