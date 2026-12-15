@@ -5,7 +5,7 @@ import mcsoc.wildlife.datatrackers.gameClock
 import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.gamedata.Wildcard
 import mcsoc.wildlife.datatrackers.playerData
-import mcsoc.wildlife.datatrackers.playerdata.LifeState
+import mcsoc.wildlife.datatrackers.teams.LifeState
 import mcsoc.wildlife.datatrackers.playerdata.getActivePlayers
 import mcsoc.wildlife.datatrackers.scoreboardDisplay
 import net.minecraft.network.chat.Component
