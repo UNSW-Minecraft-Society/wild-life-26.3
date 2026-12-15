@@ -1,0 +1,18 @@
+{
+	"required": true,
+	"package": "mcsoc.wildlife.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ExampleClientMixin",
+		"ClientPacketListenerMixin",
+		"ControlScreenMixin",
+		"KeyEntryAccessor",
+		"KeyEntryMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
