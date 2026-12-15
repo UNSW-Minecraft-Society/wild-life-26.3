@@ -22,6 +22,7 @@ enum class GamePhase(val isRunning: Boolean, val isActive: Boolean) : StringRepr
 interface GameStateExposer {
     val phase: GamePhase
     val pointMultiplier: Int
+    val sessionNumber: UInt
     
     val activeCard: Wildcard?
     
@@ -37,12 +38,14 @@ internal interface GameDataHolder : GameStateExposer {
     val tiedLevel: ServerLevel
     override var phase: GamePhase
     override var pointMultiplier: Int
+    override var sessionNumber: UInt
     override var activeCard: Wildcard?
     
     override fun startCountdown(wildcard: Wildcard) {
         activeCard = wildcard
         phase = GamePhase.Countdown
         activeCard?.init(tiedLevel)
+        sessionNumber++
     }
     
     override fun startGame() {
