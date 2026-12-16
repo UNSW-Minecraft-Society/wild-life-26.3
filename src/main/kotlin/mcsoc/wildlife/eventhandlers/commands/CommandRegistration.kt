@@ -7,6 +7,7 @@ import mcsoc.wildlife.permissions.checkSourceRunnerPerms
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.EntityArgument
+import net.minecraft.commands.arguments.StringArgument
 import net.minecraft.commands.arguments.UuidArgument
 
 
@@ -25,12 +26,12 @@ internal const val POINTS_ARGUMENT = "points"
 private val POINTS_ARG get() = Commands.argument(POINTS_ARGUMENT, IntegerArgumentType.integer())
 
 internal const val DATAPACK_ARGUMENT = "datapack"
-private val DATAPACK_ARG get() = Commands.argument(DATAPACK_ARGUMENT, StringArgumentType.word())
-    .suggests(DatapackSuggestionProvider())
+private val DATAPACK_ARG get() = Commands.argument(DATAPACK_ARGUMENT, StringArgument.word())
+    .suggests(datapackSuggestionProvider)
     
 internal const val WILDCARD_ARGUMENT = DATAPACK_ARGUMENT
-private val WILDCARD_ARG get() = Commands.argument(WILDCARD_ARGUMENT, StringArgumentType.word())
-    .suggests(WildcardSuggestionProvider())
+private val WILDCARD_ARG get() = Commands.argument(WILDCARD_ARGUMENT, StringArgument.word())
+    .suggests(wildcardSuggestionProvider)
 
 
 fun registerCommands() {
