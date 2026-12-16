@@ -1,4 +1,4 @@
 # minecraft:tick
 # put any ticking related functions here
 
-function temp/ticking
+function example:temp/ticking
