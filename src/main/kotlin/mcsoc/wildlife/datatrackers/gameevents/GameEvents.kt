@@ -56,7 +56,8 @@ sealed class GameEvent(protected val triggerTime: Duration, private val id: Stri
                 .mapNotNull { it.companionObjectInstance as? GameEventCompanion<*> }
                 .associate { it.id to it.codec }
         }
-        val CODEC: Codec<GameEvent> = Codec.STRING.dispatch(GameEvent::id, REGISTRY::get)
+        
+        val CODEC: Codec<GameEvent> = Codec.STRING.dispatch(GameEvent::id, REGISTRY::getValue)
     }
     
 

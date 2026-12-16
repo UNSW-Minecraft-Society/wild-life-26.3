@@ -6,7 +6,19 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.util.StringRepresentable
 
-
+/* WILDCARDS:
+ *  1: Spring Bloom
+ *  2: Mob Infection
+ *  3: Sneaky Spies
+ *
+ *  4: Rules for Fools
+ *  5: Soulbound
+ *  6: Out of Control
+ *
+ *  7: Brilliant Behemoth
+ *  8: Festival Nights
+ *  9: Finale
+ */
 sealed class Wildcard(protected val namespace: String) : StringRepresentable {
     
     // Example wildcard impl to test w/ the example datapack and showcase usage
@@ -17,25 +29,17 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
         }
     }
     
+    // Spring Bloom
+    // data object SpringBloom : DatapackWildcard("flowerpower")
+
+    // Mob Infection
+    // data object MobInfection : DatapackWildcard("mobinfection")
+
+    // Sneaky Spies
+    // data object SneakySpies : DatapackWildcard("sneakyspies")
+
     // Rules for Fools
     data object RulesForFools : DatapackWildcard("rulesforfools")
-    
-    // Flower Power
-    data object FlowerPower : DatapackWildcard("flowerpower")
-    
-    // For constructing DatapackWildcards for unknown namespaces (testing). Will not serialise.
-    // DO NOT RELY ON THIS!!!
-    private class Unregistered(namespace: String) : DatapackWildcard(namespace)
-    
-    // Out of Control 
-    data object ControlSwap : Wildcard("controlswap") {
-        override fun init(level: ServerLevel) = initControlSwap(level)
-        override fun start(level: ServerLevel) = startControlSwap(level)
-        override fun end(level: ServerLevel) = endControlSwap(level)
-        override fun terminate(level: ServerLevel) = terminateControlSwap(level)
-        override fun tick(level: ServerLevel) {}
-        override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) {}
-    }
 
     // Soulbound
     data object Soulbound : Wildcard("soulbound") {
@@ -49,6 +53,31 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
         }
     }
     
+    // Out of Control 
+    data object ControlSwap : Wildcard("controlswap") {
+        override fun init(level: ServerLevel) = initControlSwap(level)
+        override fun start(level: ServerLevel) = startControlSwap(level)
+        override fun end(level: ServerLevel) = endControlSwap(level)
+        override fun terminate(level: ServerLevel) = terminateControlSwap(level)
+        override fun tick(level: ServerLevel) {}
+        override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) {}
+        override fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) {}
+    }
+
+    // Festival Nights
+    // data object FestivalNights : DatapackWildcard("festivalnights")
+
+    // Brilliant Behemoth
+    // data object BrilliantBehemoth : DatapackWildcard("brilliantbehemoth")
+
+    // Finale
+    // data object Finale : Wildcard("finale")
+
+
+    // For constructing DatapackWildcards for unknown namespaces (testing). Will not serialise.
+    // DO NOT RELY ON THIS!!!
+    private class Unregistered(namespace: String) : DatapackWildcard(namespace)
+
     sealed class DatapackWildcard(namespace: String) : Wildcard(namespace) {
         override fun init(level: ServerLevel) {
             // run function namespace/initialise
@@ -74,6 +103,9 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
             killer?.let{ runFunction(namespace, "interface/onkill", killer, level = level) }
             runFunction(namespace, "interface/ondeath", killed, level = level)
         }
+        override fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) {
+            runFunction(namespace, "interface/ondamage", damaged, level = level)
+        }
     }
     
     companion object {
@@ -98,6 +130,7 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
     abstract fun terminate(level: ServerLevel)
     abstract fun tick(level: ServerLevel)
     abstract fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer? = null)
+    abstract fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer)
 
     override fun getSerializedName(): String = namespace
 }

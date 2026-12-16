@@ -15,20 +15,22 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
 
-val POINT_TIME_REQUIREMENT = 30.minutes
+val POINT_TIME_REQUIREMENT = 100.minutes
 
 class PlayerData(val playerName: String) {
     companion object {
         val CODEC: Codec<PlayerData> = RecordCodecBuilder.create{it.group(
             Codec.STRING.fieldOf("player_name").forGetter(PlayerData::playerName),
-            Codec.INT.fieldOf("points").forGetter(PlayerData::points),
+            Codec.INT.listOf().fieldOf("points").forGetter(PlayerData::points),
             Codec.INT.fieldOf("multiplier").forGetter(PlayerData::multiplier),
             LifeState.CODEC.fieldOf("lifestate").forGetter(PlayerData::lifestate),
             Duration.CODEC.fieldOf("timer").forGetter { p -> p.timer.time },
         ).apply(it, ::PlayerData)}
     }
     
-    private var points = 0
+    private var points: MutableList<Int> = mutableListOf()
+    val totalPoints get() = points.sum()
+    
     var pointsThisRound = 0
     var multiplier = 1
     var lifestate: LifeState = LifeState.Green
@@ -38,8 +40,8 @@ class PlayerData(val playerName: String) {
         override fun reset() { time = Duration.ZERO }
     }
     
-    private constructor(playerName: String, points: Int, multiplier: Int, lifestate: LifeState, timer: Duration) : this(playerName) {
-        this.points = points
+    private constructor(playerName: String, points: List<Int>, multiplier: Int, lifestate: LifeState, timer: Duration) : this(playerName) {
+        this.points.addAll(points)
         this.multiplier = multiplier
         this.lifestate = lifestate
         this.timer.time = timer
@@ -50,12 +52,13 @@ class PlayerData(val playerName: String) {
     }
     
     fun restoreLife() {
-        lifestate = lifestate.prev ?: lifestate
+        lifestate = LifeState.Green
     }
         
     fun resetData() {
         timer.reset()
-        points = 0
+        points.clear()
+        pointsThisRound = 0
         multiplier = 1
         lifestate = LifeState.Green
     }
@@ -72,9 +75,7 @@ class PlayerData(val playerName: String) {
     }
     
     fun onRoundEnd() {
-        if (isEligibleForPoints()) {
-            points += pointsThisRound
-        }
+        points.addLast(if (isEligibleForPoints()) pointsThisRound else 0)
         resetRoundData()
     }
     
@@ -87,6 +88,7 @@ class PlayerData(val playerName: String) {
         multiplier = 1
         lifestate = LifeState.Green
         pointsThisRound = 0
+        restoreLife()
     }
     
     override fun toString(): String = 
