@@ -4,9 +4,13 @@ import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
 import mcsoc.wildlife.WildLife
+import mcsoc.wildlife.datatrackers.gameClock
+import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.gameeffects.endCurrentRound
 import mcsoc.wildlife.gameeffects.startCountdown
+import mcsoc.wildlife.utils.inWholeTicks
+import mcsoc.wildlife.utils.ticks
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.network.chat.Component
@@ -23,18 +27,6 @@ object CommandActions {
     fun startWildcard(ctx: CommandContext<CommandSourceStack>): Int {
         val datapack = StringArgumentType.getString(ctx, DATAPACK_ARGUMENT)
 
-        // val out1 = runFunction(datapack, "interface/initialise", ctx.source)
-        // if (!out1) {
-        //     ctx.source.sendFailure(Component.literal("Function initialise doesn't exist"))
-        //     return 0
-        // }
-        
-        // val out2 = runFunction(datapack, "interface/start", ctx.source)
-        // if (!out2) {
-        //     ctx.source.sendFailure(Component.literal("Function start doesn't exist"))
-        //     return 0
-        // }
-        
         return ctx.source.level.startCountdown(datapack).let{
             // TODO add more branches if
             when (it) {
@@ -67,17 +59,17 @@ object CommandActions {
         }
         val level = ctx.source.level
         val points = level.playerData.getPlayerData(player).pointsThisRound
-        ctx.source.sendSystemMessage(Component.literal("You have $points Session Points."))
+        ctx.source.sendSuccess({Component.literal("You have $points Session Points.")}, false)
         
-        return 0
+        return points
     }
     fun queryPlayerPoints(ctx: CommandContext<CommandSourceStack>): Int {
         val player = EntityArgument.getPlayer(ctx, PLAYER_ARGUMENT)
         val level = ctx.source.level
         val points = level.playerData.getPlayerData(player).pointsThisRound
-        ctx.source.sendSystemMessage(Component.empty().append(player.displayName).append(" has $points Session Points."))
+        ctx.source.sendSuccess({Component.empty().append(player.displayName).append(" has $points Session Points.")}, false)
         
-        return 0
+        return points
     }
     
     private fun ServerLevel.addPoints(player: UUID, points: Int) {
@@ -100,5 +92,12 @@ object CommandActions {
         ctx.source.sendSuccess({Component.literal("Removed $pointsDelta Session Points from ").append(player.displayName).append(".")}, true)
         
         return 0
+    }
+    
+    fun querySessionTime(ctx: CommandContext<CommandSourceStack>): Int {
+        val time = ctx.source.level.gameState.ticks
+        
+        ctx.source.sendSuccess({ Component.literal("The session has progressed $time ticks") }, false)
+        return time
     }
 }

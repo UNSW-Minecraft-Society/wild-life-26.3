@@ -2,7 +2,6 @@ package mcsoc.wildlife.datatrackers.gamedata
 
 import com.mojang.serialization.Codec
 import mcsoc.wildlife.utils.runFunction
-import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.StringRepresentable
 
@@ -89,6 +88,7 @@ interface GameStateExposer {
     val phase: GamePhase
     val pointMultiplier: Int
     val sessionNumber: UInt
+    val ticks: Int
     
     val activeCard: Wildcard?
     
@@ -96,6 +96,9 @@ interface GameStateExposer {
     fun startGame()
     fun endGame()
     fun terminate()
+    
+    fun tick()
+    fun resetTicks()
     
     fun resetPointMultiplier()
 }
@@ -117,6 +120,7 @@ internal interface GameDataHolder : GameStateExposer {
     override fun startGame() {
         phase = GamePhase.Active
         activeCard?.start(tiedLevel)
+        resetTicks()
     }
     
     override fun endGame() {
