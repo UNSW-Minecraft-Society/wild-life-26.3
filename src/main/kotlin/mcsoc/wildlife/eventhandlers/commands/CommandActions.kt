@@ -95,7 +95,7 @@ object CommandActions {
     }
     
     fun querySessionTime(ctx: CommandContext<CommandSourceStack>): Int {
-        val time = ctx.source.level.gameState.ticks
+        val time = ctx.source.level.gameState.ticksPassed.toInt()
         
         ctx.source.sendSuccess({ Component.literal("The session has progressed $time ticks") }, false)
         return time
