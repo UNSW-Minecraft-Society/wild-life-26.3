@@ -54,6 +54,7 @@ fun ServerLevel.endCurrentRound(): Int {
     if (!this.gameState.phase.isRunning) return 1
     
     this.gameState.endGame()
+    PlayerTracker.clearGlowing(this, this.playerData.activePlayers)
     this.getActivePlayers().forEach { it.onFinish() }
     this.playerData.onRoundEnd()
     this.gameState.terminate()

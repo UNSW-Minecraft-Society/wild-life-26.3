@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.datatrackers.timer.MutableTimeHolder
 import mcsoc.wildlife.utils.CODEC
+import mcsoc.wildlife.utils.PlayerTracker
 import mcsoc.wildlife.utils.ticks
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.player.Player
@@ -12,11 +13,20 @@ import java.util.*
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import net.minecraft.core.UUIDUtil
+import kotlin.collections.mutableListOf
 
 
 val POINT_TIME_REQUIREMENT = 30.minutes
 
 class PlayerData(val playerName: String) {
+
+    fun <T> Codec<T>.mutableSetOf(): Codec<MutableSet<T>> {
+        return this.listOf().xmap(
+            { list -> list.toMutableSet() }, // Decode: List -> MutableSet
+            { set -> set.toList() }          // Encode: MutableSet -> List
+        )
+    }
+
     companion object {
         val CODEC: Codec<PlayerData> = RecordCodecBuilder.create{it.group(
             Codec.STRING.fieldOf("player_name").forGetter(PlayerData::playerName),
@@ -25,6 +35,7 @@ class PlayerData(val playerName: String) {
             LifeState.CODEC.fieldOf("lifestate").forGetter(PlayerData::lifestate),
             Duration.CODEC.fieldOf("timer").forGetter { p -> p.timer.time },
             UUIDUtil.CODEC.fieldOf("trackedPlayer").forGetter(PlayerData::trackedPlayer),
+            UUIDUtil.CODEC.listOf().fieldOf("trackingPlayers").forGetter(PlayerData::trackingPlayers),
         ).apply(it, ::PlayerData)}
     }
     
@@ -39,13 +50,15 @@ class PlayerData(val playerName: String) {
     }
 
     var trackedPlayer: UUID? = null
+    var trackingPlayers: MutableList<UUID> = mutableListOf()
     
-    private constructor(playerName: String, points: Int, multiplier: Int, lifestate: LifeState, timer: Duration, trackedPlayer: UUID) : this(playerName) {
+    private constructor(playerName: String, points: Int, multiplier: Int, lifestate: LifeState, timer: Duration, trackedPlayer: UUID?, trackingPlayers: MutableList<UUID>) : this(playerName) {
         this.points = points
         this.multiplier = multiplier
         this.lifestate = lifestate
         this.timer.time = timer
         this.trackedPlayer = trackedPlayer
+        this.trackingPlayers = trackingPlayers
     }
     
     fun onDeath() {
@@ -62,6 +75,7 @@ class PlayerData(val playerName: String) {
         multiplier = 1
         lifestate = LifeState.Green
         trackedPlayer = null
+        trackingPlayers.clear()
     }
     
     // should be only ticked when active (from level.tickgame())
@@ -92,6 +106,7 @@ class PlayerData(val playerName: String) {
         lifestate = LifeState.Green
         pointsThisRound = 0
         trackedPlayer = null
+        trackingPlayers.clear()
     }
     
     override fun toString(): String = 
@@ -101,7 +116,8 @@ class PlayerData(val playerName: String) {
         "  round points: ${pointsThisRound}\n" +
         "  multiplier: ${multiplier}\n" +
         "  lifestate: ${lifestate}\n" +
-        "  tracking: ${trackedPlayer}\n"
+        "  trackedPlayer: ${trackedPlayer}\n" +
+        "  tracked by: ${trackingPlayers}\n"
 }
 
 
@@ -127,6 +143,8 @@ internal interface PlayerDataHolder : PlayerDataExposer {
     override fun resetData() {
         activePlayerData.forEach(PlayerData::resetData)
         activePlayers.clear()
+
+        // if anyone ends up calling this function, make sure that whatever calls this also runs PlayerTracker.clearGlowing()
     }
 
     override fun onRoundEnd() {

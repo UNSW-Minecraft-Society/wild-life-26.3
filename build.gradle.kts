@@ -43,6 +43,9 @@ dependencies {
 	implementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version")}")
     implementation("net.fabricmc:fabric-language-kotlin:${property("fabric_kotlin_version")}")
 	implementation("me.lucko:fabric-permissions-api:${property("fabric_permission_api_version")}")
+
+	// Selective Glowing
+	implementation(files("libs/SelectiveGlowingFabric-1.4+26.3.jar"))
 }
 
 tasks.processResources {

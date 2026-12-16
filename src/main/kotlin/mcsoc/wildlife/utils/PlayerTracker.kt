@@ -8,6 +8,8 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.player.Player
 import kotlin.math.roundToInt
 import net.minecraft.world.level.Level
+import me.superneon4ik.selectiveglowing.SelectiveGlowing
+import java.util.UUID
 
 object PlayerTracker {
     sealed interface TrackableResult {
@@ -16,7 +18,7 @@ object PlayerTracker {
     }
 
     private fun canTrack(source: ServerPlayer, target: ServerPlayer): TrackableResult {
-        if (source == target) {
+        if (source.uuid == target.uuid) {
             return TrackableResult.Error("Cannot track yourself")
         }
 
@@ -44,15 +46,15 @@ object PlayerTracker {
             val curr = level.getPlayerByUUID(it) ?: return@forEach
             val dist = sourcePos.distanceTo(curr.position())
 
-            if (nearestDist == null) {
-                nearest = curr
-                nearestDist = dist
-            } else if (dist < nearestDist) {
-                if (canTrack(source, curr as ServerPlayer) == TrackableResult.Success) {
+            if (canTrack(source, curr as ServerPlayer) == TrackableResult.Success) {
+                if (nearestDist == null) {
+                    nearest = curr
+                    nearestDist = dist
+                } else if (dist < nearestDist) {
                     nearestDist = dist
                     nearest = curr
-                }
 
+                }
             }
 
         }
@@ -66,11 +68,42 @@ object PlayerTracker {
     }
 
     fun track(level: ServerLevel, source: ServerPlayer, target: ServerPlayer) {
-        level.playerData.getPlayerData(source).trackedPlayer = target.uuid
+        val sourcePlayerData = level.playerData.getPlayerData(source)
+
+        val prevTrackedPlayer = sourcePlayerData.trackedPlayer
+        if (prevTrackedPlayer != null) {
+            val prevTrackedData = level.playerData.getPlayerData(prevTrackedPlayer)
+            prevTrackedData.trackingPlayers.remove(source.uuid)
+            updateGlowing(level, level.getPlayerInAnyDimension(prevTrackedPlayer) as ServerPlayer)
+        }
+
+        sourcePlayerData.trackedPlayer = target.uuid
+
+        val trackedPlayerList = level.playerData.getPlayerData(target).trackingPlayers
+        if (!trackedPlayerList.contains(source.uuid)) {
+            trackedPlayerList.add(source.uuid)
+        }
+
+        updateGlowing(level, target)
     }
 
     fun untrack(level: ServerLevel, source: ServerPlayer) {
+        val trackedPlayer = level.playerData.getPlayerData(source).trackedPlayer ?: return
+
+        level.playerData.getPlayerData(trackedPlayer).trackingPlayers.remove(source.uuid)
         level.playerData.getPlayerData(source).trackedPlayer = null
+
+        updateGlowing(level, level.getPlayerInAnyDimension(trackedPlayer) as ServerPlayer)
+    }
+
+    fun updateGlowing(level: ServerLevel, target: ServerPlayer) {
+        SelectiveGlowing.setGlowingUUID(target, level.playerData.getPlayerData(target).trackingPlayers.toSet())
+    }
+
+    fun clearGlowing(level: ServerLevel, players: MutableCollection<UUID>) {
+        players.forEach {
+            SelectiveGlowing.resetGlowing(level.getPlayerInAnyDimension(it) ?: return@forEach)
+        }
     }
 
     fun tickTracker(level: ServerLevel) {
