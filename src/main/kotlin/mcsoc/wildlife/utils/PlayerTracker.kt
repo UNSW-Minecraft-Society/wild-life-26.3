@@ -70,11 +70,14 @@ object PlayerTracker {
     fun track(level: ServerLevel, source: ServerPlayer, target: ServerPlayer) {
         val sourcePlayerData = level.playerData.getPlayerData(source)
 
-        val prevTrackedPlayer = sourcePlayerData.trackedPlayer
-        if (prevTrackedPlayer != null) {
-            val prevTrackedData = level.playerData.getPlayerData(prevTrackedPlayer)
+        val prevTrackedPlayerUUID = sourcePlayerData.trackedPlayer
+        if (prevTrackedPlayerUUID != null) {
+            val prevTrackedData = level.playerData.getPlayerData(prevTrackedPlayerUUID)
             prevTrackedData.trackingPlayers.remove(source.uuid)
-            updateGlowing(level, level.getPlayerInAnyDimension(prevTrackedPlayer) as ServerPlayer)
+            val prevTrackedPlayer = level.getPlayerInAnyDimension(prevTrackedPlayerUUID)
+            if (prevTrackedPlayer != null) {
+                updateGlowing(level, prevTrackedPlayer as ServerPlayer)
+            }
         }
 
         sourcePlayerData.trackedPlayer = target.uuid
@@ -88,12 +91,16 @@ object PlayerTracker {
     }
 
     fun untrack(level: ServerLevel, source: ServerPlayer) {
-        val trackedPlayer = level.playerData.getPlayerData(source).trackedPlayer ?: return
+        val trackedPlayerUUID = level.playerData.getPlayerData(source).trackedPlayer ?: return
 
-        level.playerData.getPlayerData(trackedPlayer).trackingPlayers.remove(source.uuid)
+        level.playerData.getPlayerData(trackedPlayerUUID).trackingPlayers.remove(source.uuid)
         level.playerData.getPlayerData(source).trackedPlayer = null
 
-        updateGlowing(level, level.getPlayerInAnyDimension(trackedPlayer) as ServerPlayer)
+        val trackedPlayer = level.getPlayerInAnyDimension(trackedPlayerUUID)
+        if (trackedPlayer != null) {
+            updateGlowing(level, trackedPlayer as ServerPlayer)
+        }
+        
     }
 
     fun updateGlowing(level: ServerLevel, target: ServerPlayer) {
