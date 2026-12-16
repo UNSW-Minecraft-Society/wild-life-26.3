@@ -6,7 +6,19 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.util.StringRepresentable
 
-
+/* WILDCARDS:
+ *  1: Spring Bloom
+ *  2: Mob Infection
+ *  3: Sneaky Spies
+ * 
+ *  4: Rules for Fools
+ *  5: Soulbound
+ *  6: Out of Control
+ * 
+ *  7: Brilliant Behemoth
+ *  8: Festival Nights
+ *  9: Finale
+ */
 sealed class Wildcard(protected val namespace: String) : StringRepresentable {
     
     // Example wildcard impl to test w/ the example datapack and showcase usage
@@ -15,17 +27,22 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
             // call some plugin function
             super.start(level)
         }
-    }
+    }    
+    
+    // Spring Bloom
+    // data object SpringBloom : DatapackWildcard("flowerpower")
+    
+    // Mob Infection
+    // data object MobInfection : DatapackWildcard("mobinfection")
+    
+    // Sneaky Spies
+    // data object SneakySpies : DatapackWildcard("sneakyspies")
     
     // Rules for Fools
     data object RulesForFools : DatapackWildcard("rulesforfools")
     
-    // Flower Power
-    data object FlowerPower : DatapackWildcard("flowerpower")
-    
-    // For constructing DatapackWildcards for unknown namespaces (testing). Will not serialise.
-    // DO NOT RELY ON THIS!!!
-    private class Unregistered(namespace: String) : DatapackWildcard(namespace)
+    // Soulbound
+    // data object ControlSwap : Wildcard("soulbound")
     
     // Out of Control 
     data object ControlSwap : Wildcard("controlswap") {
@@ -37,6 +54,20 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
         override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) {}
         override fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) {}
     }
+    
+    // Festival Nights
+    // data object FestivalNights : DatapackWildcard("festivalnights")
+    
+    // Brilliant Behemoth
+    // data object BrilliantBehemoth : DatapackWildcard("brilliantbehemoth")
+    
+    // Finale
+    // data object Finale : Wildcard("finale")
+    
+    
+    // For constructing DatapackWildcards for unknown namespaces (testing). Will not serialise.
+    // DO NOT RELY ON THIS!!!
+    private class Unregistered(namespace: String) : DatapackWildcard(namespace)
     
     sealed class DatapackWildcard(namespace: String) : Wildcard(namespace) {
         override fun init(level: ServerLevel) {
