@@ -62,13 +62,17 @@ fun registerCommands() {
             .then(Commands.literal("add")
                 .requires(checkSourceAdminPerms)
                 .then(PLAYER_ARG
-                    .executes(CommandActions::addPointsToPlayer)
+                    .then(POINTS_ARG
+                        .executes(CommandActions::addPointsToPlayer)
+                    )
                 )
             )
             .then(Commands.literal("remove")
                 .requires(checkSourceAdminPerms)
                 .then(PLAYER_ARG
-                    .executes(CommandActions::removePointsFromPlayer)
+                    .then(POINTS_ARG
+                        .executes(CommandActions::removePointsFromPlayer)
+                    )
                 )
             )
         )
