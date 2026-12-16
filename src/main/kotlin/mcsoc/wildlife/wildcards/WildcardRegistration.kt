@@ -42,7 +42,7 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
     data object RulesForFools : DatapackWildcard("rulesforfools")
     
     // Soulbound
-    // data object ControlSwap : Wildcard("soulbound")
+    // data object Soulbound : Wildcard("soulbound")
     
     // Out of Control 
     data object ControlSwap : Wildcard("controlswap") {
