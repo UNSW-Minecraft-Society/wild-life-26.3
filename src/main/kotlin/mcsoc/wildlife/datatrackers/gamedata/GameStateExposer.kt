@@ -2,6 +2,7 @@ package mcsoc.wildlife.datatrackers.gamedata
 
 import com.mojang.serialization.Codec
 import mcsoc.wildlife.utils.runFunction
+import mcsoc.wildlife.wildcards.Wildcard
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.StringRepresentable
 
