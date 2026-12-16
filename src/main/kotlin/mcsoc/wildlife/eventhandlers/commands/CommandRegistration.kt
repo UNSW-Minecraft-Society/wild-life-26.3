@@ -1,13 +1,15 @@
 package mcsoc.wildlife.eventhandlers.commands
 
-import com.mojang.brigadier.arguments.IntegerArgumentType
-import mcsoc.wildlife.permissions.checkSourceAdminPerms
-import mcsoc.wildlife.permissions.checkSourceRunnerPerms
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.commands.arguments.StringArgument
+import net.minecraft.commands.arguments.IntegerArgument
 import net.minecraft.commands.arguments.UuidArgument
+
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
+
+import mcsoc.wildlife.permissions.checkSourceAdminPerms
+import mcsoc.wildlife.permissions.checkSourceRunnerPerms
 
 
 const val ROOT_NODE = "wildlife"
@@ -22,7 +24,7 @@ internal const val PLAYERS_ARGUMENT = "players"
 private val PLAYERS_ARG get() = Commands.argument(PLAYERS_ARGUMENT, EntityArgument.players())
 
 internal const val POINTS_ARGUMENT = "points"
-private val POINTS_ARG get() = Commands.argument(POINTS_ARGUMENT, IntegerArgumentType.integer())
+private val POINTS_ARG get() = Commands.argument(POINTS_ARGUMENT, IntegerArgument.integer())
 
 internal const val DATAPACK_ARGUMENT = "datapack"
 private val DATAPACK_ARG get() = Commands.argument(DATAPACK_ARGUMENT, StringArgument.word())
@@ -39,7 +41,6 @@ fun registerCommands() {
             .executes(CommandActions::example)
         )
         .then(Commands.literal("game")
-            .requires(checkSourceRunnerPerms)
             .then(Commands.literal("start")
                 .then(WILDCARD_ARG
                     .executes(CommandActions::startWildcard)
@@ -57,7 +58,6 @@ fun registerCommands() {
                 )
             )
             .then(Commands.literal("add")
-                .requires(checkSourceAdminPerms)
                 .then(PLAYER_ARG
                     .then(POINTS_ARG
                         .executes(CommandActions::addPointsToPlayer)
@@ -65,7 +65,6 @@ fun registerCommands() {
                 )
             )
             .then(Commands.literal("remove")
-                .requires(checkSourceAdminPerms)
                 .then(PLAYER_ARG
                     .then(POINTS_ARG
                         .executes(CommandActions::removePointsFromPlayer)
