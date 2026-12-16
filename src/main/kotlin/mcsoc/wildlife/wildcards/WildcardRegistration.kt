@@ -35,8 +35,8 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
         override fun terminate(level: ServerLevel) = terminateControlSwap(level)
         override fun tick(level: ServerLevel) {}
         override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) {}
+        override fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) {}
     }
-    
     
     sealed class DatapackWildcard(namespace: String) : Wildcard(namespace) {
         override fun init(level: ServerLevel) {
@@ -63,6 +63,9 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
             killer?.let{ runFunction(namespace, "interface/onkill", killer, level = level) }
             runFunction(namespace, "interface/ondeath", killed, level = level)
         }
+        override fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) {
+            runFunction(namespace, "interface/ondamage", damaged, level = level)
+        }
     }
     
     companion object {
@@ -87,6 +90,7 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
     abstract fun terminate(level: ServerLevel)
     abstract fun tick(level: ServerLevel)
     abstract fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer? = null)
+    abstract fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer)
 
     override fun getSerializedName(): String = namespace
 }
