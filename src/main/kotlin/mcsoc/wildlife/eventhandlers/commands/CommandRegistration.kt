@@ -1,16 +1,30 @@
 package mcsoc.wildlife.eventhandlers.commands
 
-import com.mojang.brigadier.arguments.StringArgumentType
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.StringArgument
+import net.minecraft.commands.arguments.IntegerArgument
+import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.commands.arguments.UuidArgument
+
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
+
+import mcsoc.wildlife.permissions.checkSourceAdminPerms
+import mcsoc.wildlife.permissions.checkSourceRunnerPerms
 
 
 const val ROOT_NODE = "wildlife"
 
 internal const val EXAMPLE_ARGUMENT = "node"
 private val EXAMPLE_ARG_EXAMPLE get() = Commands.argument(EXAMPLE_ARGUMENT, UuidArgument.uuid())
+
+internal const val PLAYER_ARGUMENT = "player"
+private val PLAYER_ARG get() = Commands.argument(PLAYER_ARGUMENT, EntityArgument.player())
+
+internal const val PLAYERS_ARGUMENT = "players"
+private val PLAYERS_ARG get() = Commands.argument(PLAYERS_ARGUMENT, EntityArgument.players())
+
+internal const val POINTS_ARGUMENT = "points"
+private val POINTS_ARG get() = Commands.argument(POINTS_ARGUMENT, IntegerArgument.integer())
 
 internal const val DATAPACK_ARGUMENT = "datapack"
 private val DATAPACK_ARG get() = Commands.argument(DATAPACK_ARGUMENT, StringArgument.word())
