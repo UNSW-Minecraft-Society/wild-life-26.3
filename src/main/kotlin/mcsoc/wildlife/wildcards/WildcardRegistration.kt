@@ -48,9 +48,9 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
         override fun end(level: ServerLevel) = endSoulbound(level)
         override fun terminate(level: ServerLevel) = terminateSoulbound(level)
         override fun tick(level: ServerLevel) = tickSoulbound(level)
-        override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) {
-            onDeathSoulbound(level, killed)
-        }
+        override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) = onDeathSoulbound(level, killed)
+        override fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) {}
+
     }
     
     // Out of Control 

@@ -16,6 +16,7 @@ import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
 val TP_POINT_AWARD = 100
+val TP_FREQUENCY_DIVIDER = 100000.0
 
 fun initSoulbound(level: ServerLevel) {
     level.playerData.soulboundGroups.clear()
@@ -37,9 +38,10 @@ fun tickSoulbound(level: ServerLevel) {
     updateSoulboundGroups(level)
     val soulboundGroups = level.playerData.soulboundGroups
     for (group in soulboundGroups) {
-        if (!group.isTeleporting && Random.nextDouble() < calculateGroupTPFrequency(level, group))
+        if (!group.isTeleporting && Random.nextDouble() < calculateGroupTPFrequency(level, group)) {
             group.isTeleporting = true
             scheduleGroupTP(level, group)
+        }
     }
 }
 
@@ -60,7 +62,7 @@ fun onDeathSoulbound(level: ServerLevel, killed: ServerPlayer) {
     }
 }
 
-private fun shuffleSoulboundGroups(level: ServerLevel) {
+fun shuffleSoulboundGroups(level: ServerLevel) {
     val activePlayerIDs = level.playerData.activePlayers.shuffled()
     val soulboundGroups = level.playerData.soulboundGroups
     soulboundGroups.clear()
@@ -68,7 +70,7 @@ private fun shuffleSoulboundGroups(level: ServerLevel) {
 }
 
 // updates soulbound groups to pair up any new players
-private fun updateSoulboundGroups(level: ServerLevel) {
+fun updateSoulboundGroups(level: ServerLevel) {
     val playerData = level.playerData
     val activePlayerIDs = playerData.activePlayers.shuffled()
     val soulboundGroups = playerData.soulboundGroups
@@ -93,7 +95,7 @@ private fun groupPlayerIDs(playerIDs: List<UUID>): List<SoulboundGroup> {
     return soulboundGroups
 }
 
-private fun scheduleGroupTP(level: ServerLevel, group: SoulboundGroup) {
+fun scheduleGroupTP(level: ServerLevel, group: SoulboundGroup) {
     for (playerID in group.playerIDs) {
         val player = level.getPlayerByUUID(playerID) ?: continue
         val nextPlayerID = level.playerData.getSoulboundPlayerID(playerID) ?: continue
@@ -110,9 +112,11 @@ private fun scheduleGroupTP(level: ServerLevel, group: SoulboundGroup) {
 }
 
 private fun calculateGroupTPFrequency(level: ServerLevel, group: SoulboundGroup): Double {
-    val positions = group.playerIDs.map { level.getPlayerByUUID(it)?.position() }.filterNotNull()
-    // gets list of distances between unique position pairs
-    val distances = positions.flatMapIndexed { index, pos1 -> positions.subList(index + 1, group.size).map { pos2 -> pos1.distanceTo(pos2) } }
-    val meanDistance = distances.sum() / distances.size
-    return meanDistance / 100000 // this function should probably be tweaked a lot with testig
+    val groupPlayers = group.playerIDs.mapNotNull { level.getPlayerInAnyDimension(it) }
+    val getDistance = { i: Int, j: Int -> groupPlayers[i].distanceTo(groupPlayers[j]) }
+    return when (groupPlayers.size) {
+        2 -> getDistance(0, 1) / TP_FREQUENCY_DIVIDER
+        3 -> (getDistance(0, 1) + getDistance(0, 2) + getDistance(1, 2)) / (3 * TP_FREQUENCY_DIVIDER)
+        else -> 0.0
+    }
 }
