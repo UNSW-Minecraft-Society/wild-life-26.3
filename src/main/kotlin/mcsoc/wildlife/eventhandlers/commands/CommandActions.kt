@@ -3,9 +3,13 @@ package mcsoc.wildlife.eventhandlers.commands
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
 import mcsoc.wildlife.WildLife
+import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.gameeffects.endCurrentRound
 import mcsoc.wildlife.gameeffects.startCountdown
+import mcsoc.wildlife.wildcards.scheduleGroupTP
+import mcsoc.wildlife.wildcards.shuffleSoulboundGroups
 import net.minecraft.commands.CommandSourceStack
+import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.network.chat.Component
 
 
@@ -53,5 +57,36 @@ object CommandActions {
             
             1 - it
         }
+    }
+
+    fun clearSoulboundGroups(ctx: CommandContext<CommandSourceStack>): Int {
+        ctx.source.level.playerData.soulboundGroups.clear()
+        return 1
+    }
+
+    fun getSoulboundGroups(ctx: CommandContext<CommandSourceStack>): Int {
+        val level = ctx.source.level
+        for (group in level.playerData.soulboundGroups) {
+            ctx.source.sendSystemMessage(Component.literal(group.playerIDs.map {
+                id -> level.getPlayerInAnyDimension(id)?.toString() ?: id.toString()
+            }.joinToString()))
+        }
+        return 1
+    }
+
+    fun triggerSoulboundTeleport(ctx: CommandContext<CommandSourceStack>): Int {
+        val player = EntityArgument.getPlayer(ctx, PLAYER_ARGUMENT)
+        val level = ctx.source.level
+        val group = level.playerData.getSoulboundPlayerGroup(player.uuid)
+        if (group == null) {
+            ctx.source.sendFailure(Component.literal("No soulbound group."))
+            return 0
+        } else if (group.isTeleporting) {
+            ctx.source.sendFailure(Component.literal("Group is already teleporting."))
+            return 0
+        }
+        group.isTeleporting = true
+        scheduleGroupTP(level, group)
+        return 1
     }
 }
