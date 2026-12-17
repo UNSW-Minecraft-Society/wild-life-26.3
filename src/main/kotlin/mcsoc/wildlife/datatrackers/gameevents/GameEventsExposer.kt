@@ -6,6 +6,7 @@ import net.minecraft.world.phys.Vec3
 import java.util.Queue
 import java.util.UUID
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 
 interface GameEventsExposer {
@@ -14,6 +15,7 @@ interface GameEventsExposer {
     fun reset()
     
     fun queueGameStartCounter(countdownTime: Duration)
+    fun queuePlayerTP(playerID: UUID, pos: Vec3)
 
     fun tick()
 }
@@ -32,6 +34,10 @@ interface GameEventsHolder : GameEventsExposer {
     
     override fun queueGameStartCounter(countdownTime: Duration) {
         queueEvent(GameEvent.GameStartCounterEvent(getCurrTime(), countdownTime))
+    }
+
+    override fun queuePlayerTP(playerID: UUID, pos: Vec3) {
+        queueEvent(GameEvent.PlayerTPEvent(getCurrTime() + 10.seconds, playerID, pos))
     }
     
     private fun dequeueEventsToTrigger(): Iterable<GameEvent> {

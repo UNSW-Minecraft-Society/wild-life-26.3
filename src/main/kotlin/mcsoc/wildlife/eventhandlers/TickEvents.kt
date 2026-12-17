@@ -2,6 +2,7 @@ package mcsoc.wildlife.eventhandlers
 
 import mcsoc.wildlife.datatrackers.eventScheduler
 import mcsoc.wildlife.datatrackers.gameClock
+import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.gameeffects.tickGame
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 

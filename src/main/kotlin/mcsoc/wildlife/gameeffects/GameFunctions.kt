@@ -6,6 +6,7 @@ import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.datatrackers.playerdata.LifeState
 import mcsoc.wildlife.datatrackers.playerdata.getActivePlayers
+import mcsoc.wildlife.utils.runFunction
 import mcsoc.wildlife.datatrackers.scoreboardDisplay
 import mcsoc.wildlife.wildcards.Wildcard
 import net.minecraft.network.chat.Component
@@ -47,6 +48,7 @@ fun ServerLevel.startCountdown(cardId: String): Int {
 fun ServerLevel.startActiveCard() {
     this.getActivePlayers().forEach { it.onStartGame() }
     this.gameState.startGame()
+    runFunction("wildlife", "general/showtitle", this.server)
 }
 
 fun ServerLevel.endCurrentRound(): Int {    
