@@ -6,31 +6,27 @@ import com.mojang.brigadier.suggestion.Suggestions
 import com.mojang.brigadier.suggestion.SuggestionsBuilder
 import mcsoc.wildlife.wildcards.Wildcard
 import net.minecraft.commands.CommandSourceStack
+import net.minecraft.commands.suggestions.SuggestionContext
+import net.minecraft.commands.suggestions.SuggestionProviders
 import net.minecraft.util.StringRepresentable
 import java.util.concurrent.CompletableFuture
 
-internal class ExampleSuggestionProvider: SuggestionProvider<CommandSourceStack> {
-	override fun getSuggestions(ctx: CommandContext<CommandSourceStack>, builder: SuggestionsBuilder): CompletableFuture<Suggestions> {
-		builder.suggest(ctx.source.textName)
-		return builder.buildFuture()
-	}
+
+internal val datapackSuggestionProvider: SuggestionProvider<CommandSourceStack> = SuggestionProviders.serverOnly{
+	server, ctx, builder -> 
+		ctx.source.server()
+			?.functions
+			?.functionNames
+			?.filter {it.path == "interface/initialise" }
+			?.map {it.namespace}?.distinct()
+			?.forEach { builder.suggest(it) }
+		builder.buildFuture()
 }
 
-internal class DatapackSuggestionProvider: SuggestionProvider<CommandSourceStack> {
-	override fun getSuggestions(ctx: CommandContext<CommandSourceStack>, builder: SuggestionsBuilder): CompletableFuture<Suggestions> {
-		ctx.source.server.functions.functionNames
-			.filter {it.path == "interface/initialise" }
-			.map {it.namespace}.distinct()
-			.forEach { builder.suggest(it) }
-		return builder.buildFuture()
-	}
-}
-
-internal class WildcardSuggestionProvider: SuggestionProvider<CommandSourceStack> {
-	override fun getSuggestions(ctx: CommandContext<CommandSourceStack>, builder: SuggestionsBuilder): CompletableFuture<Suggestions> {
-        Wildcard.cardList
-        	.map(StringRepresentable::getSerializedName)
-        	.forEach(builder::suggest)
-		return builder.buildFuture()
-	}
+internal val wildcardSuggestionProvider: SuggestionProvider<CommandSourceStack> = SuggestionProviders.serverOnly{
+	server, ctx, builder -> 
+		Wildcard.cardList
+			.map(StringRepresentable::getSerializedName)
+			.forEach(builder::suggest)
+		builder.buildFuture()
 }

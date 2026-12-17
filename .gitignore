@@ -33,10 +33,6 @@ bin/
 run/*
 !run/allowed_symlinks.txt
 !run/eula.txt
-!run/world/
-
-run/world/*
-
 
 # java
 
