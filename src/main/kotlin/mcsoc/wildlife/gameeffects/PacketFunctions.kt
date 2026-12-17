@@ -1,9 +1,10 @@
 package mcsoc.wildlife.gameeffects
 
-import mcsoc.wildlife.datatrackers.teamData
-import mcsoc.wildlife.datatrackers.teams.LifeState
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket
 import net.minecraft.server.level.ServerPlayer
+
+import mcsoc.wildlife.datatrackers.teamData
+import mcsoc.wildlife.datatrackers.playerdata.LifeState
 
 
 fun ServerPlayer.registerClientsidePlayerTeam(state: LifeState) {

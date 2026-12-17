@@ -1,20 +1,22 @@
 package mcsoc.wildlife.gameeffects
 
-import mcsoc.wildlife.datatrackers.eventScheduler
-import mcsoc.wildlife.datatrackers.gameClock
-import mcsoc.wildlife.datatrackers.gameState
-import mcsoc.wildlife.datatrackers.gamedata.Wildcard
-import mcsoc.wildlife.datatrackers.playerData
-import mcsoc.wildlife.datatrackers.teams.LifeState
-import mcsoc.wildlife.datatrackers.playerdata.getActivePlayers
-import mcsoc.wildlife.datatrackers.scoreboardDisplay
+import kotlin.time.Duration.Companion.seconds
+
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.GameType
 import net.minecraft.world.scores.DisplaySlot
-import kotlin.time.Duration.Companion.seconds
+
+import mcsoc.wildlife.datatrackers.eventScheduler
+import mcsoc.wildlife.datatrackers.gameClock
+import mcsoc.wildlife.datatrackers.gameState
+import mcsoc.wildlife.datatrackers.playerData
+import mcsoc.wildlife.datatrackers.playerdata.LifeState
+import mcsoc.wildlife.datatrackers.playerdata.getActivePlayers
+import mcsoc.wildlife.datatrackers.scoreboardDisplay
+import mcsoc.wildlife.wildcards.Wildcard
 
 
 const val PLAYER_SCORES_SCOREBOARD = "scores"
@@ -63,6 +65,9 @@ fun ServerLevel.endCurrentRound(): Int {
 fun ServerLevel.tickGame() {
     if (this.gameState.phase.isActive) {
         this.getActivePlayers().forEach { it.tickPlayer() }
+        level.gameState.tick()
+        level.gameState.activeCard?.onTick(this)
+        
         // per second
         for (i in 0u..<this.gameClock.timerSecond) {
             this.playerData.activePlayerData

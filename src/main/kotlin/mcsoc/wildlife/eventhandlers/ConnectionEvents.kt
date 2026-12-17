@@ -1,9 +1,9 @@
 package mcsoc.wildlife.eventhandlers
 
 import mcsoc.wildlife.datatrackers.playerData
+import mcsoc.wildlife.datatrackers.playerdata.LifeState
 import mcsoc.wildlife.datatrackers.scoreboardDisplay
 import mcsoc.wildlife.datatrackers.teamData
-import mcsoc.wildlife.datatrackers.teams.LifeState
 import mcsoc.wildlife.gameeffects.PLAYER_SCORES_SCOREBOARD
 import mcsoc.wildlife.gameeffects.broadcastTeamOfPlayer
 import mcsoc.wildlife.gameeffects.registerClientsidePlayerTeam

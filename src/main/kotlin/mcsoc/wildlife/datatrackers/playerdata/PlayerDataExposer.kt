@@ -3,7 +3,6 @@ package mcsoc.wildlife.datatrackers.playerdata
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import mcsoc.wildlife.datatrackers.playerData
-import mcsoc.wildlife.datatrackers.teams.LifeState
 import mcsoc.wildlife.datatrackers.timer.MutableTimeHolder
 import mcsoc.wildlife.utils.CODEC
 import mcsoc.wildlife.utils.ticks

@@ -8,4 +8,5 @@ fun registerEvents() {
     registerTickEvents()
     registerPlayerConnectionEvents()
     registerPlayerDeathEvent()
+    registerDamageEvents()
 }

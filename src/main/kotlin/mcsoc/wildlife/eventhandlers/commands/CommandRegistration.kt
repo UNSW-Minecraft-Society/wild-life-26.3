@@ -34,6 +34,7 @@ internal const val WILDCARD_ARGUMENT = DATAPACK_ARGUMENT
 private val WILDCARD_ARG get() = Commands.argument(WILDCARD_ARGUMENT, StringArgument.word())
     .suggests(wildcardSuggestionProvider)
 
+
 fun registerCommands() {
     CommandRegistrationCallback.EVENT.register{dispatcher, buildContext, selection -> dispatcher.register(
     Commands.literal(ROOT_NODE)
@@ -41,6 +42,7 @@ fun registerCommands() {
             .executes(CommandActions::example)
         )
         .then(Commands.literal("game")
+            .requires(checkSourceRunnerPerms)
             .then(Commands.literal("start")
                 .then(WILDCARD_ARG
                     .executes(CommandActions::startWildcard)
@@ -50,5 +52,32 @@ fun registerCommands() {
                 .executes(CommandActions::endWildcard)
             )
         )
+        .then(Commands.literal("points")
+            .then(Commands.literal("get")
+                .executes(CommandActions::querySelfPoints)
+                .then(PLAYER_ARG
+                    .executes(CommandActions::queryPlayerPoints)
+                )
+            )
+            .then(Commands.literal("add")
+                .requires(checkSourceAdminPerms)
+                .then(PLAYER_ARG
+                    .then(POINTS_ARG
+                        .executes(CommandActions::addPointsToPlayer)
+                    )
+                )
+            )
+            .then(Commands.literal("remove")
+                .requires(checkSourceAdminPerms)
+                .then(PLAYER_ARG
+                    .then(POINTS_ARG
+                        .executes(CommandActions::removePointsFromPlayer)
+                    )
+                )
+            )
+        )
+        .then(Commands.literal("time").then(Commands.literal("get")
+            .executes(CommandActions::querySessionTime)
+        ))
     )}
 }

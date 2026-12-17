@@ -3,12 +3,15 @@ package mcsoc.wildlife.datatrackers.teams
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
-import mcsoc.wildlife.datatrackers.LevelDataType
-import mcsoc.wildlife.datatrackers.LevelTiedData
-import mcsoc.wildlife.datatrackers.scoreboardDisplay
+
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.scores.PlayerTeam
 import net.minecraft.world.scores.Scoreboard
+
+import mcsoc.wildlife.datatrackers.LevelDataType
+import mcsoc.wildlife.datatrackers.LevelTiedData
+import mcsoc.wildlife.datatrackers.playerdata.LifeState
+import mcsoc.wildlife.datatrackers.scoreboardDisplay
 
 
 class TeamDataTracker() : LevelTiedData(), TeamDataHolder {
