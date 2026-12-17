@@ -107,9 +107,14 @@ object CommandActions {
 
     fun getSoulboundGroups(ctx: CommandContext<CommandSourceStack>): Int {
         val level = ctx.source.level
+        ctx.source.sendSystemMessage(Component.literal("Active players:"))
+        ctx.source.sendSystemMessage(Component.literal(level.playerData.activePlayers.map{
+                id -> level.getPlayerInAnyDimension(id)?.name?.string ?: id.toString()
+        }.joinToString()))
+        ctx.source.sendSystemMessage(Component.literal("Soulbound groups:"))
         for (group in level.playerData.soulboundGroups) {
             ctx.source.sendSystemMessage(Component.literal(group.playerIDs.map {
-                id -> level.getPlayerInAnyDimension(id)?.toString() ?: id.toString()
+                id -> level.getPlayerInAnyDimension(id)?.name?.string ?: id.toString()
             }.joinToString()))
         }
         return 1

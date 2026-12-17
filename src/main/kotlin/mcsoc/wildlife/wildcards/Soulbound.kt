@@ -1,5 +1,6 @@
 package mcsoc.wildlife.wildcards
 
+import mcsoc.wildlife.WildLife
 import mcsoc.wildlife.datatrackers.eventScheduler
 import mcsoc.wildlife.datatrackers.gameevents.GameEvent
 import mcsoc.wildlife.datatrackers.playerData
@@ -75,6 +76,11 @@ fun updateSoulboundGroups(level: ServerLevel) {
     val soulboundGroups = playerData.soulboundGroups
     soulboundGroups.removeAll { it.size != 2 }
     val unpairedPlayerIDs = activePlayerIDs.filter { playerData.getSoulboundPlayerGroup(it) == null }
+    if (unpairedPlayerIDs.size == 1) {
+        val lastGroup = soulboundGroups.last()
+        soulboundGroups.remove(lastGroup)
+        soulboundGroups.add(SoulboundGroup(lastGroup.playerIDs.plus(unpairedPlayerIDs[0]), lastGroup.isTeleporting, lastGroup.isDying))
+    }
     soulboundGroups.addAll(groupPlayerIDs(unpairedPlayerIDs))
 }
 
