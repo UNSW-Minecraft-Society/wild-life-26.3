@@ -82,12 +82,11 @@ fun registerCommands() {
                 .executes(CommandActions::clearSoulboundGroups)
             )
             .then(Commands.literal("get")
-                .executes(CommandActions::getSoulboundGroups
-                )
-                .then(Commands.literal("trigger_tp")
-                    .then(PLAYER_ARG
-                        .executes(CommandActions::triggerSoulboundTeleport)
-                    )
+                .executes(CommandActions::getSoulboundGroups)
+            )
+            .then(Commands.literal("trigger_tp")
+                .then(PLAYER_ARG
+                    .executes(CommandActions::triggerSoulboundTeleport)
                 )
             )
         )
