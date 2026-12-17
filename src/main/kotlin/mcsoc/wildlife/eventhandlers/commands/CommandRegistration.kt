@@ -1,9 +1,9 @@
 package mcsoc.wildlife.eventhandlers.commands
 
 import net.minecraft.commands.Commands
-import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.commands.arguments.StringArgument
 import net.minecraft.commands.arguments.IntegerArgument
+import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.commands.arguments.UuidArgument
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
