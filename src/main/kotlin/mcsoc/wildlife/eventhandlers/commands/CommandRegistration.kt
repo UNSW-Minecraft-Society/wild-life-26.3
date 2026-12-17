@@ -1,7 +1,6 @@
 package mcsoc.wildlife.eventhandlers.commands
 
 import com.mojang.brigadier.arguments.IntegerArgumentType
-import com.mojang.brigadier.arguments.StringArgumentType
 import mcsoc.wildlife.permissions.checkSourceAdminPerms
 import mcsoc.wildlife.permissions.checkSourceRunnerPerms
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
@@ -33,6 +32,8 @@ internal const val WILDCARD_ARGUMENT = DATAPACK_ARGUMENT
 private val WILDCARD_ARG get() = Commands.argument(WILDCARD_ARGUMENT, StringArgument.word())
     .suggests(wildcardSuggestionProvider)
 
+
+const val SOULBOUND_NODE = "soulbound"
 
 fun registerCommands() {
     CommandRegistrationCallback.EVENT.register{dispatcher, buildContext, selection -> dispatcher.register(
@@ -75,8 +76,24 @@ fun registerCommands() {
                 )
             )
         )
-        .then(Commands.literal("time").then(Commands.literal("get")
-            .executes(CommandActions::querySessionTime)
-        ))
+        .then(Commands.literal("time")
+            .then(Commands.literal("get")
+                .executes(CommandActions::querySessionTime)
+            )
+        )
+        .then(Commands.literal(SOULBOUND_NODE)
+            .then(Commands.literal("clear")
+                .executes(CommandActions::clearSoulboundGroups)
+            )
+            .then(Commands.literal("get")
+                .executes(CommandActions::getSoulboundGroups
+                )
+                .then(Commands.literal("trigger_tp")
+                    .then(PLAYER_ARG
+                        .executes(CommandActions::triggerSoulboundTeleport)
+                    )
+                )
+            )
+        )
     )}
 }

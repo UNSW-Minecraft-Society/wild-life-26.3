@@ -60,7 +60,7 @@ fun onDeathSoulbound(level: ServerLevel, killed: ServerPlayer) {
     }
 }
 
-private fun shuffleSoulboundGroups(level: ServerLevel) {
+fun shuffleSoulboundGroups(level: ServerLevel) {
     val activePlayerIDs = level.playerData.activePlayers.shuffled()
     val soulboundGroups = level.playerData.soulboundGroups
     soulboundGroups.clear()
@@ -93,7 +93,7 @@ private fun groupPlayerIDs(playerIDs: List<UUID>): List<SoulboundGroup> {
     return soulboundGroups
 }
 
-private fun scheduleGroupTP(level: ServerLevel, group: SoulboundGroup) {
+fun scheduleGroupTP(level: ServerLevel, group: SoulboundGroup) {
     for (playerID in group.playerIDs) {
         val player = level.getPlayerByUUID(playerID) ?: continue
         val nextPlayerID = level.playerData.getSoulboundPlayerID(playerID) ?: continue
