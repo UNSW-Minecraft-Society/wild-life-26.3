@@ -16,6 +16,8 @@ interface GameEventsExposer {
     
     fun queueGameStartCounter(countdownTime: Duration)
     fun queuePlayerTP(playerID: UUID, pos: Vec3)
+    fun queuePlayerTPCountdown(playerID: UUID, pos: Vec3, countdownTime: Duration)
+    fun queueSoulboundDeathCooldown(playerID: UUID, cooldownTime: Duration)
 
     fun tick()
 }
@@ -37,7 +39,15 @@ interface GameEventsHolder : GameEventsExposer {
     }
 
     override fun queuePlayerTP(playerID: UUID, pos: Vec3) {
-        queueEvent(GameEvent.PlayerTPEvent(getCurrTime() + 10.seconds, playerID, pos))
+        queueEvent(GameEvent.PlayerTPEvent(getCurrTime(), playerID, pos))
+    }
+
+    override fun queuePlayerTPCountdown(playerID: UUID, pos: Vec3, countdownTime: Duration) {
+        queueEvent(GameEvent.PlayerTPCountdownEvent(getCurrTime(), playerID, pos, countdownTime))
+    }
+
+    override fun queueSoulboundDeathCooldown(playerID: UUID, cooldownTime: Duration) {
+        queueEvent(GameEvent.SoulboundDeathCooldownEvent(getCurrTime() + cooldownTime, playerID))
     }
     
     private fun dequeueEventsToTrigger(): Iterable<GameEvent> {

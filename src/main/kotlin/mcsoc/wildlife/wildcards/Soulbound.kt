@@ -17,6 +17,7 @@ import kotlin.time.Duration.Companion.seconds
 
 val TP_POINT_AWARD = 100
 val TP_FREQUENCY_DIVIDER = 100000.0
+val TP_COUNTDOWN_TIME = 10.seconds
 
 fun initSoulbound(level: ServerLevel) {
     level.playerData.soulboundGroups.clear()
@@ -53,12 +54,10 @@ fun onDeathSoulbound(level: ServerLevel, killed: ServerPlayer) {
             val player = level.getPlayerByUUID(uuid)
             if (player != null) {
                 player.kill(level)
-                player.sendSystemMessage(Component.literal("Oops! Seems like the person you were soulbound to has died."))
-            } else {
-                // will do impending death here later
+                player.sendSystemMessage(Component.literal("Oops! Seems like you were soulbound to ${killed.name.string} who has died."))
             }
         }
-        group.isDying = false
+        level.eventScheduler.queueSoulboundDeathCooldown(killed.uuid, 1.seconds)
     }
 }
 
@@ -100,7 +99,7 @@ fun scheduleGroupTP(level: ServerLevel, group: SoulboundGroup) {
         val player = level.getPlayerByUUID(playerID) ?: continue
         val nextPlayerID = level.playerData.getSoulboundPlayerID(playerID) ?: continue
         val nextPos = level.getPlayerByUUID(nextPlayerID)?.position() ?: continue
-        level.eventScheduler.queueEvent(GameEvent.PlayerTPEvent(10.seconds, playerID, nextPos))
+        level.eventScheduler.queuePlayerTPCountdown(playerID, nextPos, TP_COUNTDOWN_TIME)
         if (player is ServerPlayer) {
             player.sendSound(SoundEvents.NOTE_BLOCK_BIT.value())
             val nextPlayerName = level.getPlayerByUUID(nextPlayerID)?.name?.string ?: "???"

@@ -100,7 +100,7 @@ sealed class GameEvent(protected val triggerTime: Duration, private val id: Stri
         protected abstract fun createEvent(triggerTime: Duration, playerID: UUID): PlayerScheduledGameEvent<T>
 
         override fun trigger(level: ServerLevel) {
-            val player = level.getPlayerByUUID(playerID)
+            val player = level.getPlayerInAnyDimension(playerID)
             if (player == null) {
                 recurseTrigger(level)
                 level.eventScheduler.queueEvent(createEvent(triggerTime + 1.seconds, playerID))
@@ -154,10 +154,9 @@ sealed class GameEvent(protected val triggerTime: Duration, private val id: Stri
         }
     }
 
-    class PlayerTPEvent private constructor(triggerTime: Duration, playerID: UUID, private val pos: Vec3) :
+    class PlayerTPEvent(triggerTime: Duration, playerID: UUID, private val pos: Vec3) :
         PlayerScheduledGameEvent<PlayerTPEvent>(triggerTime, id, playerID) {
 
-        constructor(triggerTime: Duration, playerID: UUID, pos: Vec3, _d: Unit = Unit) : this(triggerTime, playerID, pos)
         companion object : GameEventCompanion<PlayerTPEvent> {
             override val id: String = "playerTP"
             override val codec: MapCodec<PlayerTPEvent> = RecordCodecBuilder.mapCodec {it.group(
@@ -181,5 +180,49 @@ sealed class GameEvent(protected val triggerTime: Duration, private val id: Stri
 
         override fun createEvent(triggerTime: Duration, playerID: UUID) = PlayerTPEvent(triggerTime, playerID, pos)
 
+    }
+
+    class PlayerTPCountdownEvent private constructor(triggerTime: Duration, private val playerID: UUID, private val pos: Vec3, count: Long) :
+        RecursiveGameEvent<PlayerTPCountdownEvent>(triggerTime, id, count, INTERVAL) {
+        constructor(triggerTime: Duration, playerID: UUID, pos: Vec3, startTime: Duration, _d: Unit = Unit) : this(triggerTime, playerID, pos, (startTime / GameStartCounterEvent.INTERVAL).toLong())
+
+        companion object : GameEventCompanion<PlayerTPCountdownEvent> {
+            val INTERVAL = 1.seconds
+
+            override val id: String = "playerTPCountdown"
+            override val codec: MapCodec<PlayerTPCountdownEvent> = RecordCodecBuilder.mapCodec {it.group(
+                Duration.CODEC.fieldOf("time").forGetter(PlayerTPCountdownEvent::triggerTime),
+                UUIDUtil.STRING_CODEC.fieldOf("player_id").forGetter(PlayerTPCountdownEvent::playerID),
+                Vec3.CODEC.fieldOf("pos").forGetter(PlayerTPCountdownEvent::pos),
+                Codec.LONG.fieldOf("count").forGetter(PlayerTPCountdownEvent::count)
+            ).apply(it, ::PlayerTPCountdownEvent)}
+        }
+
+        override fun recurseTrigger(level: ServerLevel) {
+            val player = level.getPlayerByUUID(playerID) ?: return
+            player.sendSystemMessage(Component.literal("Teleporting in $count..."))
+        }
+
+        override fun concludeTrigger(level: ServerLevel) {
+            level.eventScheduler.queuePlayerTP(playerID, pos)
+        }
+
+        override fun createEvent(triggerTime: Duration, count: Long) = PlayerTPCountdownEvent(triggerTime, playerID, pos, count)
+    }
+
+    class SoulboundDeathCooldownEvent(triggerTime: Duration, private val playerID: UUID) : GameEvent(triggerTime, id) {
+
+        companion object : GameEventCompanion<SoulboundDeathCooldownEvent> {
+            override val id: String = "soulboundDeathCooldown"
+            override val codec: MapCodec<SoulboundDeathCooldownEvent> = RecordCodecBuilder.mapCodec {it.group(
+                Duration.CODEC.fieldOf("time").forGetter(SoulboundDeathCooldownEvent::triggerTime),
+                UUIDUtil.STRING_CODEC.fieldOf("player_id").forGetter(SoulboundDeathCooldownEvent::playerID),
+            ).apply(it, ::SoulboundDeathCooldownEvent)}
+        }
+
+        override fun trigger(level: ServerLevel) {
+            val group = level.playerData.getSoulboundPlayerGroup(playerID) ?: return
+            group.isDying = false
+        }
     }
 }
