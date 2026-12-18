@@ -1,0 +1,127 @@
+package mcsoc.wildlife.wildcards
+
+import mcsoc.wildlife.datatrackers.eventScheduler
+import mcsoc.wildlife.datatrackers.playerData
+import mcsoc.wildlife.datatrackers.playerdata.SoulboundGroup
+import mcsoc.wildlife.utils.sendSound
+import mcsoc.wildlife.utils.sendTitle
+import net.minecraft.network.chat.Component
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.sounds.SoundEvents
+import java.util.UUID
+import kotlin.collections.chunked
+import kotlin.random.Random
+import kotlin.time.Duration.Companion.seconds
+
+val TP_POINT_AWARD = 10
+val TP_FREQUENCY_DIVIDER = 35000.0
+val TP_COUNTDOWN_TIME = 10.seconds
+
+fun initSoulbound(level: ServerLevel) {
+    level.playerData.soulboundGroups.clear()
+}
+
+fun startSoulbound(level: ServerLevel) {
+    shuffleSoulboundGroups(level)
+}
+
+fun endSoulbound(level: ServerLevel) {
+    level.playerData.soulboundGroups.clear()
+}
+
+fun terminateSoulbound(level: ServerLevel) {
+    level.playerData.soulboundGroups.clear()
+}
+
+fun tickSoulbound(level: ServerLevel) {
+    updateSoulboundGroups(level)
+    val soulboundGroups = level.playerData.soulboundGroups
+    for (group in soulboundGroups) {
+        if (!group.isTeleporting && Random.nextDouble() < calculateGroupTPFrequency(level, group)) {
+            group.isTeleporting = true
+            scheduleGroupTP(level, group)
+        }
+    }
+}
+
+fun onDeathSoulbound(level: ServerLevel, killed: ServerPlayer) {
+    val group = level.playerData.getSoulboundPlayerGroup(killed.uuid) ?: return
+    if (!group.isDying) {
+        group.isDying = true
+        for (uuid in group.playerIDs) {
+            val player = level.getPlayerInAnyDimension(uuid)
+            if (player != null) {
+                player.kill(level)
+                player.sendSystemMessage(Component.literal("Oops! Seems like you were soulbound to ${killed.name.string} who has died."))
+            }
+        }
+        level.eventScheduler.queueSoulboundDeathCooldown(killed.uuid, 1.seconds)
+    }
+}
+
+fun shuffleSoulboundGroups(level: ServerLevel) {
+    val activePlayerIDs = level.playerData.activePlayers.shuffled()
+    val soulboundGroups = level.playerData.soulboundGroups
+    soulboundGroups.clear()
+    soulboundGroups.addAll(groupPlayerIDs(activePlayerIDs))
+}
+
+// updates soulbound groups to pair up any new players
+fun updateSoulboundGroups(level: ServerLevel) {
+    val playerData = level.playerData
+    val activePlayerIDs = playerData.activePlayers.shuffled()
+    val soulboundGroups = playerData.soulboundGroups
+    soulboundGroups.removeAll { it.size != 2 }
+    val unpairedPlayerIDs = activePlayerIDs.filter { playerData.getSoulboundPlayerGroup(it) == null }
+    if (unpairedPlayerIDs.size == 1) {
+        val lastGroup = soulboundGroups.last()
+        soulboundGroups.remove(lastGroup)
+        soulboundGroups.add(SoulboundGroup(lastGroup.playerIDs.plus(unpairedPlayerIDs[0]), lastGroup.isTeleporting, lastGroup.isDying))
+    }
+    soulboundGroups.addAll(groupPlayerIDs(unpairedPlayerIDs))
+}
+
+private fun groupPlayerIDs(playerIDs: List<UUID>): List<SoulboundGroup> {
+    val soulboundGroups = mutableListOf<SoulboundGroup>()
+    if (playerIDs.size % 2 == 0) {
+        for (pair in playerIDs.chunked(2)) {
+            soulboundGroups.add(SoulboundGroup(pair))
+        }
+    } else if (playerIDs.size > 1) {
+        for (pair in playerIDs.dropLast(3).chunked(2)) {
+            soulboundGroups.add(SoulboundGroup(pair))
+        }
+        // (Thoust Worms aren't the only Battle Throuple in town Nowe...)
+        soulboundGroups.add(SoulboundGroup(playerIDs.takeLast(3)))
+    }
+    return soulboundGroups
+}
+
+fun scheduleGroupTP(level: ServerLevel, group: SoulboundGroup) {
+    for (playerID in group.playerIDs) {
+        val player = level.getPlayerInAnyDimension(playerID) ?: continue
+        val nextPlayerID = level.playerData.getSoulboundPlayerID(playerID) ?: continue
+        val nextPlayer = level.getPlayerInAnyDimension(nextPlayerID) ?: continue
+
+        level.eventScheduler.queuePlayerTPCountdown(playerID, nextPlayer.position(), nextPlayer.level().dimension(), TP_COUNTDOWN_TIME)
+
+        if (player is ServerPlayer) {
+            player.sendSound(SoundEvents.NOTE_BLOCK_BIT.value())
+            val nextPlayerName = level.getPlayerInAnyDimension(nextPlayerID)?.name?.string ?: "???"
+            player.sendTitle(Component.literal("Teleport incoming!"),
+                Component.literal("You will teleport to $nextPlayerName."))
+        }
+    }
+
+}
+
+private fun calculateGroupTPFrequency(level: ServerLevel, group: SoulboundGroup): Double {
+    val groupPlayers = group.playerIDs.mapNotNull { level.getPlayerInAnyDimension(it) }
+    val getDistance = { i: Int, j: Int -> groupPlayers[i].distanceTo(groupPlayers[j]) }
+    return when (groupPlayers.size) {
+        2 -> getDistance(0, 1) / TP_FREQUENCY_DIVIDER
+        3 -> (getDistance(0, 1) + getDistance(0, 2) + getDistance(1, 2)) / (3 * TP_FREQUENCY_DIVIDER)
+        else -> 0.0
+    }
+}
