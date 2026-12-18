@@ -15,11 +15,16 @@ import mcsoc.wildlife.utils.sendSound
 import mcsoc.wildlife.utils.sendTitle
 import mcsoc.wildlife.wildcards.TP_POINT_AWARD
 import net.minecraft.core.UUIDUtil
+import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceKey
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
+import net.minecraft.world.entity.Relative
 import net.minecraft.world.entity.player.Player
+import net.minecraft.world.level.Level
+import net.minecraft.world.level.portal.TeleportTransition
 import net.minecraft.world.phys.Vec3
 import java.util.UUID
 import kotlin.reflect.KClass
@@ -154,15 +159,17 @@ sealed class GameEvent(protected val triggerTime: Duration, private val id: Stri
         }
     }
 
-    class PlayerTPEvent(triggerTime: Duration, playerID: UUID, private val pos: Vec3) :
-        PlayerScheduledGameEvent<PlayerTPEvent>(triggerTime, id, playerID) {
+    class PlayerTPEvent(
+        triggerTime: Duration, playerID: UUID, private val pos: Vec3, private val dim: ResourceKey<Level>
+    ) : PlayerScheduledGameEvent<PlayerTPEvent>(triggerTime, id, playerID) {
 
         companion object : GameEventCompanion<PlayerTPEvent> {
             override val id: String = "playerTP"
             override val codec: MapCodec<PlayerTPEvent> = RecordCodecBuilder.mapCodec {it.group(
                 Duration.CODEC.fieldOf("time").forGetter(PlayerTPEvent::triggerTime),
                 UUIDUtil.STRING_CODEC.fieldOf("player_id").forGetter(PlayerTPEvent::playerID),
-                Vec3.CODEC.fieldOf("pos").forGetter(PlayerTPEvent::pos)
+                Vec3.CODEC.fieldOf("pos").forGetter(PlayerTPEvent::pos),
+                ResourceKey.codec(Registries.DIMENSION).fieldOf("dim").forGetter(PlayerTPEvent::dim)
             ).apply(it, ::PlayerTPEvent)}
         }
 
@@ -172,19 +179,26 @@ sealed class GameEvent(protected val triggerTime: Duration, private val id: Stri
             level: ServerLevel,
             player: Player
         ) {
-            player.teleportTo(pos.x, pos.y, pos.z)
+            val targetLevel = level.server.getLevel(dim) ?: return
+            val teleportTransition = TeleportTransition(targetLevel, pos, player.deltaMovement, player.yRot, player.xRot,
+                TeleportTransition.PLAY_PORTAL_SOUND)
+            player.teleport(teleportTransition)
             if (player is ServerPlayer) player.sendSound(SoundEvents.PLAYER_TELEPORT)
             level.playerData.getPlayerData(player).scorePoints(TP_POINT_AWARD)
             level.playerData.getSoulboundPlayerGroup(player.uuid)?.isTeleporting = false
         }
 
-        override fun createEvent(triggerTime: Duration, playerID: UUID) = PlayerTPEvent(triggerTime, playerID, pos)
+        override fun createEvent(triggerTime: Duration, playerID: UUID) = PlayerTPEvent(triggerTime, playerID, pos, dim)
 
     }
 
-    class PlayerTPCountdownEvent private constructor(triggerTime: Duration, private val playerID: UUID, private val pos: Vec3, count: Long) :
-        RecursiveGameEvent<PlayerTPCountdownEvent>(triggerTime, id, count, INTERVAL) {
-        constructor(triggerTime: Duration, playerID: UUID, pos: Vec3, startTime: Duration, _d: Unit = Unit) : this(triggerTime, playerID, pos, (startTime / GameStartCounterEvent.INTERVAL).toLong())
+    class PlayerTPCountdownEvent private constructor(
+        triggerTime: Duration, private val playerID: UUID, private val pos: Vec3,
+        private val dim: ResourceKey<Level>, count: Long
+    ) : RecursiveGameEvent<PlayerTPCountdownEvent>(triggerTime, id, count, INTERVAL) {
+        constructor(
+            triggerTime: Duration, playerID: UUID, pos: Vec3, dim: ResourceKey<Level>, startTime: Duration, _d: Unit = Unit
+        ) : this(triggerTime, playerID, pos, dim, (startTime / GameStartCounterEvent.INTERVAL).toLong())
 
         companion object : GameEventCompanion<PlayerTPCountdownEvent> {
             val INTERVAL = 1.seconds
@@ -194,20 +208,21 @@ sealed class GameEvent(protected val triggerTime: Duration, private val id: Stri
                 Duration.CODEC.fieldOf("time").forGetter(PlayerTPCountdownEvent::triggerTime),
                 UUIDUtil.STRING_CODEC.fieldOf("player_id").forGetter(PlayerTPCountdownEvent::playerID),
                 Vec3.CODEC.fieldOf("pos").forGetter(PlayerTPCountdownEvent::pos),
+                ResourceKey.codec(Registries.DIMENSION).fieldOf("dim").forGetter(PlayerTPCountdownEvent::dim),
                 Codec.LONG.fieldOf("count").forGetter(PlayerTPCountdownEvent::count)
             ).apply(it, ::PlayerTPCountdownEvent)}
         }
 
         override fun recurseTrigger(level: ServerLevel) {
-            val player = level.getPlayerByUUID(playerID) ?: return
+            val player = level.getPlayerInAnyDimension(playerID) ?: return
             player.sendSystemMessage(Component.literal("Teleporting in $count..."))
         }
 
         override fun concludeTrigger(level: ServerLevel) {
-            level.eventScheduler.queuePlayerTP(playerID, pos)
+            level.eventScheduler.queuePlayerTP(playerID, pos, dim)
         }
 
-        override fun createEvent(triggerTime: Duration, count: Long) = PlayerTPCountdownEvent(triggerTime, playerID, pos, count)
+        override fun createEvent(triggerTime: Duration, count: Long) = PlayerTPCountdownEvent(triggerTime, playerID, pos, dim, count)
     }
 
     class SoulboundDeathCooldownEvent(triggerTime: Duration, private val playerID: UUID) : GameEvent(triggerTime, id) {

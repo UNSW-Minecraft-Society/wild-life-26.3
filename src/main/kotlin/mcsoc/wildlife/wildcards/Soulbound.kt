@@ -52,7 +52,7 @@ fun onDeathSoulbound(level: ServerLevel, killed: ServerPlayer) {
     if (!group.isDying) {
         group.isDying = true
         for (uuid in group.playerIDs) {
-            val player = level.getPlayerByUUID(uuid)
+            val player = level.getPlayerInAnyDimension(uuid)
             if (player != null) {
                 player.kill(level)
                 player.sendSystemMessage(Component.literal("Oops! Seems like you were soulbound to ${killed.name.string} who has died."))
@@ -102,13 +102,15 @@ private fun groupPlayerIDs(playerIDs: List<UUID>): List<SoulboundGroup> {
 
 fun scheduleGroupTP(level: ServerLevel, group: SoulboundGroup) {
     for (playerID in group.playerIDs) {
-        val player = level.getPlayerByUUID(playerID) ?: continue
+        val player = level.getPlayerInAnyDimension(playerID) ?: continue
         val nextPlayerID = level.playerData.getSoulboundPlayerID(playerID) ?: continue
-        val nextPos = level.getPlayerByUUID(nextPlayerID)?.position() ?: continue
-        level.eventScheduler.queuePlayerTPCountdown(playerID, nextPos, TP_COUNTDOWN_TIME)
+        val nextPlayer = level.getPlayerInAnyDimension(nextPlayerID) ?: continue
+
+        level.eventScheduler.queuePlayerTPCountdown(playerID, nextPlayer.position(), nextPlayer.level().dimension(), TP_COUNTDOWN_TIME)
+
         if (player is ServerPlayer) {
             player.sendSound(SoundEvents.NOTE_BLOCK_BIT.value())
-            val nextPlayerName = level.getPlayerByUUID(nextPlayerID)?.name?.string ?: "???"
+            val nextPlayerName = level.getPlayerInAnyDimension(nextPlayerID)?.name?.string ?: "???"
             player.sendTitle(Component.literal("Teleport incoming!"),
                 Component.literal("You will teleport to $nextPlayerName."))
         }
