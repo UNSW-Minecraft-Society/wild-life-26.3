@@ -1,16 +1,19 @@
 package mcsoc.wildlife.gameeffects
 
 import com.mojang.authlib.GameProfile
-import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket
-import net.minecraft.server.level.ServerPlayer
 
-import mcsoc.wildlife.datatrackers.teamData
-import mcsoc.wildlife.datatrackers.playerdata.LifeState
-import mcsoc.wildlife.mixin.ClientboundPlayerInfoUpdatePacketMixin
+import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.player.PlayerModelPart
+
+import mcsoc.wildlife.datatrackers.teamData
+import mcsoc.wildlife.datatrackers.playerdata.LifeState
+import mcsoc.wildlife.mixin.ClientboundPlayerInfoUpdatePacketAccessor
+import net.minecraft.network.protocol.game.ClientboundRespawnPacket
+import net.minecraft.network.protocol.game.CommonPlayerSpawnInfo
 
 
 fun ServerPlayer.registerClientsidePlayerTeam(state: LifeState) {
@@ -48,7 +51,7 @@ fun createPlayerInfoSpoofPacket(
         original.chatSession
     )
 
-    (packet as ClientboundPlayerInfoUpdatePacketMixin).setEntries(listOf(spoofedEntry))
+    (packet as ClientboundPlayerInfoUpdatePacketAccessor).setEntries(listOf(spoofedEntry))
     return packet
 }
 
@@ -57,6 +60,7 @@ fun List<ServerPlayer>.broadcastPlayerSkinSpoof(player: ServerPlayer, target: Se
     val removePacket = ClientboundPlayerInfoRemovePacket(listOf(player.uuid))
     val updatePacket = createPlayerInfoSpoofPacket(player, target)
     val removeEntityPacket = ClientboundRemoveEntitiesPacket(player.id)
+    val respawnPlayerPacket = ClientboundRespawnPacket(player.createCommonSpawnInfo(player.level()), ClientboundRespawnPacket.KEEP_ALL_DATA)
 
     for (receiver in this) {
         receiver.connection.send(removePacket)
@@ -64,8 +68,7 @@ fun List<ServerPlayer>.broadcastPlayerSkinSpoof(player: ServerPlayer, target: Se
 
         if (receiver != player) {
             receiver.connection.send(removeEntityPacket)
-        } else {
-            // ClientboundRespawnPacket and stuff
-        }
+        } 
+        receiver.connection.send(respawnPlayerPacket)
     }
 }
