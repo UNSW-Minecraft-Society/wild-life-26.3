@@ -47,7 +47,7 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
         override fun start(level: ServerLevel) = startSoulbound(level)
         override fun end(level: ServerLevel) = endSoulbound(level)
         override fun terminate(level: ServerLevel) = terminateSoulbound(level)
-        override fun tick(level: ServerLevel) = tickSoulbound(level)
+        override fun onTick(level: ServerLevel) = tickSoulbound(level)
         override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) = onDeathSoulbound(level, killed)
         override fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) {}
 
@@ -59,7 +59,7 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
         override fun start(level: ServerLevel) = startControlSwap(level)
         override fun end(level: ServerLevel) = endControlSwap(level)
         override fun terminate(level: ServerLevel) = terminateControlSwap(level)
-        override fun tick(level: ServerLevel) {}
+        override fun onTick(level: ServerLevel) {}
         override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) {}
         override fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) {}
     }
@@ -95,7 +95,7 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
             // run function namespace/terminate
             runFunction(namespace, "interface/terminate", level.server, level = level)
         }
-        override fun tick(level: ServerLevel) {
+        override fun onTick(level: ServerLevel) {
             // run function namespace/tick
             runFunction(namespace, "interface/tick", level.server, level = level)
         }
@@ -128,7 +128,7 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
     abstract fun start(level: ServerLevel)
     abstract fun end(level: ServerLevel)
     abstract fun terminate(level: ServerLevel)
-    abstract fun tick(level: ServerLevel)
+    abstract fun onTick(level: ServerLevel)
     abstract fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer? = null)
     abstract fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer)
 

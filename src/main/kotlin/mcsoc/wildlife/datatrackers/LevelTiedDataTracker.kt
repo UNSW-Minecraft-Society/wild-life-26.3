@@ -17,6 +17,8 @@ import mcsoc.wildlife.datatrackers.gameevents.GameEventsExposer
 import mcsoc.wildlife.datatrackers.gameevents.GameEventsTracker
 import mcsoc.wildlife.datatrackers.playerdata.PlayerDataExposer
 import mcsoc.wildlife.datatrackers.playerdata.PlayerDataTracker
+import mcsoc.wildlife.datatrackers.teams.TeamDataExposer
+import mcsoc.wildlife.datatrackers.teams.TeamDataTracker
 import mcsoc.wildlife.datatrackers.timer.GameTimer
 import mcsoc.wildlife.datatrackers.timer.TickExposer
 import mcsoc.wildlife.utils.clientdisplay.PlayerBossBarHandler
@@ -103,6 +105,7 @@ sealed class LevelDataType<T : LevelTiedData>(val id: String, val default: () ->
     object BossBar : LevelDataType<BossBarDisplay>("bossbar", ::BossBarDisplay)
     object Scoreboard : LevelDataType<ScoreboardDisplay>("scoreboard", ::ScoreboardDisplay)
     object GameState : LevelDataType<GameStateTracker>("state", ::GameStateTracker, GameStateTracker.CODEC)
+    object Teams : LevelDataType<TeamDataTracker>("team", ::TeamDataTracker, TeamDataTracker.CODEC)
 }
 
 
@@ -113,3 +116,4 @@ val ServerLevel.playerData: PlayerDataExposer get() = this.levelTiedData.getData
 val ServerLevel.bossBarDisplay: PlayerBossBarHandler get() = this.levelTiedData.getDataOfType(LevelDataType.BossBar, this)
 val ServerLevel.scoreboardDisplay: PlayerScoreboardHandler get() = this.levelTiedData.getDataOfType(LevelDataType.Scoreboard, this)
 val ServerLevel.gameState: GameStateExposer get() = this.levelTiedData.getDataOfType(LevelDataType.GameState, this)
+val ServerLevel.teamData: TeamDataExposer get() = this.levelTiedData.getDataOfType(LevelDataType.Teams, this)

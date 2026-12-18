@@ -17,8 +17,8 @@ private const val ROOT_NODE = "wildlife"
 private const val EVENTRUNNER_PERMISSION_NODE = "operator"
 private const val ADMIN_PERMISSION_NODE = "admin"
 
-// Mojang HATES fun and BANS (R) -> V
-private fun <T : PermissionContextOwner> checkPermissionFor(node: String, fallback: PermissionLevel? = null): Predicate<T> =
+// Mojang HATES fun and BANS (R) -> V 
+private fun <T : PermissionContextOwner> checkPermissionFor(node: String, fallback: PermissionLevel? = null): Predicate<T> = 
     PermissionPredicates.require<T>(
         PermissionNode.of(ROOT_NODE, EVENTRUNNER_PERMISSION_NODE),
         fallback ?: PermissionLevel.ADMINS
