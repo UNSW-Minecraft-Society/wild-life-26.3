@@ -38,7 +38,7 @@ object CommandActions {
         val source = ctx.source
         val sourcePlayer = EntityArgument.getPlayer(ctx, SOURCE_PLAYER_ARGUMENT)
         val targetPlayer = EntityArgument.getPlayer(ctx, TARGET_PLAYER_ARGUMENT)
-        source.sendSystemMessage(Component.literal("${sourcePlayer.name} is tracking ${targetPlayer.name}"))
+        source.sendSystemMessage(Component.literal("${sourcePlayer.scoreboardName} is tracking ${targetPlayer.scoreboardName}"))
 
         sourcePlayer.track(targetPlayer)
         return 1
@@ -47,7 +47,7 @@ object CommandActions {
     fun resetPlayerTracking(ctx: CommandContext<CommandSourceStack>): Int {
         val source = ctx.source
         val sourcePlayer = EntityArgument.getPlayer(ctx, SOURCE_PLAYER_ARGUMENT)
-        source.sendSystemMessage(Component.literal("${sourcePlayer.name} is no longer tracking anyone"))
+        source.sendSystemMessage(Component.literal("${sourcePlayer.scoreboardName} is no longer tracking anyone"))
 
         sourcePlayer.untrack()
         return 1
@@ -57,7 +57,7 @@ object CommandActions {
         val source = ctx.source
         val sourcePlayer = ctx.source.player ?: run {
             ctx.source.sendFailure(Component.literal("This command must be run by a player!"))
-            return 1
+            return 0
         }
         val targetPlayer = EntityArgument.getPlayer(ctx, TARGET_PLAYER_ARGUMENT)
         source.sendSystemMessage(Component.literal("Now tracking ${targetPlayer.scoreboardName}"))
@@ -67,10 +67,9 @@ object CommandActions {
     }
 
     fun trackNearest(ctx: CommandContext<CommandSourceStack>): Int {
-        val source = ctx.source
         val sourcePlayer = ctx.source.player ?: run {
             ctx.source.sendFailure(Component.literal("This command must be run by a player!"))
-            return 1
+            return 0
         }
 
         sourcePlayer.trackNearest()
@@ -81,7 +80,7 @@ object CommandActions {
         val source = ctx.source
         val sourcePlayer = ctx.source.player ?: run {
             ctx.source.sendFailure(Component.literal("This command must be run by a player!"))
-            return 1
+            return 0
         }
         source.sendSystemMessage(Component.literal("No longer tracking anyone"))
 
