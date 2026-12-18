@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.datatrackers.timer.MutableTimeHolder
 import mcsoc.wildlife.utils.CODEC
-import mcsoc.wildlife.utils.PlayerTracker
 import mcsoc.wildlife.utils.ticks
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.player.Player
@@ -14,27 +13,23 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import net.minecraft.core.UUIDUtil
 import kotlin.collections.mutableListOf
+import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
 
 
 val POINT_TIME_REQUIREMENT = 100.minutes
 
 class PlayerData(val playerName: String) {
 
-    fun <T> Codec<T>.mutableSetOf(): Codec<MutableSet<T>> {
-        return this.listOf().xmap(
-            { list -> list.toMutableSet() }, // Decode: List -> MutableSet
-            { set -> set.toList() }          // Encode: MutableSet -> List
-        )
-    }
-
     companion object {
-        val CODEC: Codec<PlayerData> = RecordCodecBuilder.create{it.group(
+        val CODEC: Codec<PlayerData> = RecordCodecBuilder.create{ it ->
+            it.group(
             Codec.STRING.fieldOf("player_name").forGetter(PlayerData::playerName),
             Codec.INT.listOf().fieldOf("points").forGetter(PlayerData::points),
             Codec.INT.fieldOf("multiplier").forGetter(PlayerData::multiplier),
             LifeState.CODEC.fieldOf("lifestate").forGetter(PlayerData::lifestate),
             Duration.CODEC.fieldOf("timer").forGetter { p -> p.timer.time },
-            UUIDUtil.CODEC.fieldOf("trackedPlayer").forGetter(PlayerData::trackedPlayer),
+            UUIDUtil.CODEC.optionalFieldOf("trackedPlayer").forGetter { Optional.ofNullable(it.trackedPlayer) },
             UUIDUtil.CODEC.listOf().fieldOf("trackingPlayers").forGetter(PlayerData::trackingPlayers),
         ).apply(it, ::PlayerData)}
     }
@@ -54,13 +49,13 @@ class PlayerData(val playerName: String) {
     var trackedPlayer: UUID? = null
     var trackingPlayers: MutableList<UUID> = mutableListOf()
 
-    private constructor(playerName: String, points: List<Int>, multiplier: Int, lifestate: LifeState, timer: Duration, trackedPlayer: UUID?, trackingPlayers: MutableList<UUID>) : this(playerName) {
+    private constructor(playerName: String, points: List<Int>, multiplier: Int, lifestate: LifeState, timer: Duration, trackedPlayer: Optional<UUID>, trackingPlayers: MutableList<UUID>) : this(playerName) {
         this.points.addAll(points)
         this.multiplier = multiplier
         this.lifestate = lifestate
         this.timer.time = timer
-        this.trackedPlayer = trackedPlayer
-        this.trackingPlayers = trackingPlayers
+        this.trackedPlayer = trackedPlayer.getOrNull()
+        this.trackingPlayers = trackingPlayers.toMutableList()
     }
     
     fun onDeath() {

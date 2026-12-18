@@ -45,7 +45,7 @@ dependencies {
 	implementation("me.lucko:fabric-permissions-api:${property("fabric_permission_api_version")}")
 
 	// Selective Glowing
-	implementation(files("libs/SelectiveGlowingFabric-1.4+26.3.jar"))
+	implementation(files("libs/SelectiveGlowingFabric-1.4+26.4.jar"))
 }
 
 tasks.processResources {
