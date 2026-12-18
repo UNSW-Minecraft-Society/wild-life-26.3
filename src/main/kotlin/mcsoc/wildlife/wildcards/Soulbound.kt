@@ -1,8 +1,6 @@
 package mcsoc.wildlife.wildcards
 
-import mcsoc.wildlife.WildLife
 import mcsoc.wildlife.datatrackers.eventScheduler
-import mcsoc.wildlife.datatrackers.gameevents.GameEvent
 import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.datatrackers.playerdata.SoulboundGroup
 import mcsoc.wildlife.utils.sendSound
@@ -16,8 +14,8 @@ import kotlin.collections.chunked
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
-val TP_POINT_AWARD = 100
-val TP_FREQUENCY_DIVIDER = 100000.0
+val TP_POINT_AWARD = 10
+val TP_FREQUENCY_DIVIDER = 35000.0
 val TP_COUNTDOWN_TIME = 10.seconds
 
 fun initSoulbound(level: ServerLevel) {
