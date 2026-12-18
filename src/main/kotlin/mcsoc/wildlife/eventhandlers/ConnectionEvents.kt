@@ -3,7 +3,7 @@ package mcsoc.wildlife.eventhandlers
 import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.datatrackers.scoreboardDisplay
 import mcsoc.wildlife.gameeffects.PLAYER_SCORES_SCOREBOARD
-import mcsoc.wildlife.utils.PlayerTracker
+import mcsoc.wildlife.utils.PlayerTracker.updateGlowing
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents
 import net.minecraft.world.scores.DisplaySlot
 
@@ -21,7 +21,7 @@ fun registerPlayerConnectionEvents() {
             setOf(DisplaySlot.SIDEBAR)
         )
 
-        PlayerTracker.updateGlowing(level, player)
+        player.updateGlowing()
     }
     
     ServerPlayerEvents.LEAVE.register{player ->        

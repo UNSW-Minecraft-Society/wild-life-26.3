@@ -13,6 +13,10 @@ import mcsoc.wildlife.gameeffects.startCountdown
 import mcsoc.wildlife.utils.inWholeTicks
 import mcsoc.wildlife.utils.ticks
 import mcsoc.wildlife.utils.PlayerTracker
+import mcsoc.wildlife.utils.PlayerTracker.track
+import mcsoc.wildlife.utils.PlayerTracker.trackNearest
+import mcsoc.wildlife.utils.PlayerTracker.tryTrack
+import mcsoc.wildlife.utils.PlayerTracker.untrack
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.network.chat.Component
@@ -36,7 +40,7 @@ object CommandActions {
         val targetPlayer = EntityArgument.getPlayer(ctx, TARGET_PLAYER_ARGUMENT)
         source.sendSystemMessage(Component.literal("${sourcePlayer.name} is tracking ${targetPlayer.name}"))
 
-        PlayerTracker.track(source.level, sourcePlayer, targetPlayer)
+        sourcePlayer.track(targetPlayer)
         return 1
     }
 
@@ -45,7 +49,7 @@ object CommandActions {
         val sourcePlayer = EntityArgument.getPlayer(ctx, SOURCE_PLAYER_ARGUMENT)
         source.sendSystemMessage(Component.literal("${sourcePlayer.name} is no longer tracking anyone"))
 
-        PlayerTracker.untrack(source.level, sourcePlayer)
+        sourcePlayer.untrack()
         return 1
     }
 
@@ -58,7 +62,7 @@ object CommandActions {
         val targetPlayer = EntityArgument.getPlayer(ctx, TARGET_PLAYER_ARGUMENT)
         source.sendSystemMessage(Component.literal("Now tracking ${targetPlayer.scoreboardName}"))
 
-        PlayerTracker.tryTrack(source.level, sourcePlayer, targetPlayer)
+        sourcePlayer.tryTrack(targetPlayer)
         return 1
     }
 
@@ -69,7 +73,7 @@ object CommandActions {
             return 1
         }
 
-        PlayerTracker.trackNearest(source.level, sourcePlayer)
+        sourcePlayer.trackNearest()
         return 1
     }
 
@@ -81,7 +85,7 @@ object CommandActions {
         }
         source.sendSystemMessage(Component.literal("No longer tracking anyone"))
 
-        PlayerTracker.untrack(source.level, sourcePlayer)
+        sourcePlayer.untrack()
         return 1
     }
 

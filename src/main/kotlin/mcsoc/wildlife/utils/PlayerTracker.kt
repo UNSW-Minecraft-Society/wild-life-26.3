@@ -1,6 +1,7 @@
 package mcsoc.wildlife.utils
 
 import mcsoc.wildlife.datatrackers.playerData
+import mcsoc.wildlife.datatrackers.playerdata.LifeState
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket
 import net.minecraft.server.level.ServerLevel
@@ -17,36 +18,63 @@ object PlayerTracker {
         data class Error(val message: String) : TrackableResult
     }
 
-    private fun canTrack(source: ServerPlayer, target: ServerPlayer): TrackableResult {
-        if (source.uuid == target.uuid) {
+    private fun ServerPlayer.canTrack(target: ServerPlayer): TrackableResult {
+        if (this.uuid == target.uuid) {
             return TrackableResult.Error("Cannot track yourself")
         }
+        val level = this.level()
 
         // if tracker disabled return false?
-        // If source is green return false?
-        // If trying to track red as a yellow return false?
+
+        val sourceLifeState = level.playerData.getPlayerData(this).lifestate
+        val targetLifeState = level.playerData.getPlayerData(target).lifestate
+        when (val res = sourceLifeState.canTrack(targetLifeState)) {
+            is TrackableResult.Error -> return res
+            else -> {}
+        }
+
         // other restrictions?
 
         return TrackableResult.Success
     }
 
+    private fun LifeState.canTrack(target: LifeState): TrackableResult {
+        when (this) {
+            LifeState.Green -> return TrackableResult.Error("Cannot track players while green.") // Modify later maybe?
+            LifeState.Red -> {
+                when (target) {
+                    LifeState.Green -> {}
+                    LifeState.Red -> return TrackableResult.Error("Cannot track other red players.")
+                    else -> {}
+                }
+            }
+            else -> {}
+        }
 
-    fun tryTrack(level: ServerLevel, source: ServerPlayer, target: ServerPlayer) {
-        when (val result = canTrack(source, target)) {
-            is TrackableResult.Success -> track(level, source, target)
-            is TrackableResult.Error -> source.sendSystemMessage(Component.literal(result.message))
+        return TrackableResult.Success
+    }
+
+
+    fun ServerPlayer.tryTrack(target: ServerPlayer) {
+        val level = this.level()
+
+        when (val result = this.canTrack(target)) {
+            is TrackableResult.Success -> this.track(target)
+            is TrackableResult.Error -> this.sendSystemMessage(Component.literal(result.message))
         }
     }
 
-    fun trackNearest(level: ServerLevel, source: ServerPlayer) {
-        val sourcePos = source.position()
+    fun ServerPlayer.trackNearest() {
+        val level = this.level()
+
+        val sourcePos = this.position()
         var nearest: Player? = null
         var nearestDist: Double? = null
         level.playerData.activePlayers.forEach {
             val curr = level.getPlayerByUUID(it) ?: return@forEach
             val dist = sourcePos.distanceTo(curr.position())
 
-            if (canTrack(source, curr as ServerPlayer) == TrackableResult.Success) {
+            if (this.canTrack(curr as ServerPlayer) == TrackableResult.Success) {
                 if (nearestDist == null) {
                     nearest = curr
                     nearestDist = dist
@@ -60,51 +88,56 @@ object PlayerTracker {
         }
 
         if (nearest == null) {
-            source.sendSystemMessage(Component.literal("No nearest player found"))
+            this.sendSystemMessage(Component.literal("No nearest player found"))
         } else {
-            source.sendSystemMessage(Component.literal("Started tracking ${nearest.scoreboardName}"))
-            track(level, source, nearest as ServerPlayer)
+            this.sendSystemMessage(Component.literal("Started tracking ${nearest.scoreboardName}"))
+            this.track(nearest as ServerPlayer)
         }
     }
 
-    fun track(level: ServerLevel, source: ServerPlayer, target: ServerPlayer) {
-        val sourcePlayerData = level.playerData.getPlayerData(source)
+    fun ServerPlayer.track(target: ServerPlayer) {
+        val level = this.level()
+
+        val sourcePlayerData = level.playerData.getPlayerData(this)
 
         val prevTrackedPlayerUUID = sourcePlayerData.trackedPlayer
         if (prevTrackedPlayerUUID != null) {
             val prevTrackedData = level.playerData.getPlayerData(prevTrackedPlayerUUID)
-            prevTrackedData.trackingPlayers.remove(source.uuid)
+            prevTrackedData.trackingPlayers.remove(this.uuid)
             val prevTrackedPlayer = level.getPlayerInAnyDimension(prevTrackedPlayerUUID)
             if (prevTrackedPlayer != null) {
-                updateGlowing(level, prevTrackedPlayer as ServerPlayer)
+                (prevTrackedPlayer as ServerPlayer).updateGlowing()
             }
         }
 
         sourcePlayerData.trackedPlayer = target.uuid
 
         val trackedPlayerList = level.playerData.getPlayerData(target).trackingPlayers
-        if (!trackedPlayerList.contains(source.uuid)) {
-            trackedPlayerList.add(source.uuid)
+        if (!trackedPlayerList.contains(this.uuid)) {
+            trackedPlayerList.add(this.uuid)
         }
 
-        updateGlowing(level, target)
+        target.updateGlowing()
     }
 
-    fun untrack(level: ServerLevel, source: ServerPlayer) {
-        val trackedPlayerUUID = level.playerData.getPlayerData(source).trackedPlayer ?: return
+    fun ServerPlayer.untrack() {
+        val level = this.level()
 
-        level.playerData.getPlayerData(trackedPlayerUUID).trackingPlayers.remove(source.uuid)
-        level.playerData.getPlayerData(source).trackedPlayer = null
+        val trackedPlayerUUID = level.playerData.getPlayerData(this).trackedPlayer ?: return
+
+        level.playerData.getPlayerData(trackedPlayerUUID).trackingPlayers.remove(this.uuid)
+        level.playerData.getPlayerData(this).trackedPlayer = null
 
         val trackedPlayer = level.getPlayerInAnyDimension(trackedPlayerUUID)
         if (trackedPlayer != null) {
-            updateGlowing(level, trackedPlayer as ServerPlayer)
+            (trackedPlayer as ServerPlayer).updateGlowing()
         }
         
     }
 
-    fun updateGlowing(level: ServerLevel, target: ServerPlayer) {
-        SelectiveGlowing.setGlowingUUID(target, level.playerData.getPlayerData(target).trackingPlayers.toSet())
+    fun ServerPlayer.updateGlowing() {
+        val level = this.level()
+        SelectiveGlowing.setGlowingUUID(this, level.playerData.getPlayerData(this).trackingPlayers.toSet())
     }
 
     fun clearGlowing(level: ServerLevel, players: MutableCollection<UUID>) {
@@ -113,13 +146,13 @@ object PlayerTracker {
         }
     }
 
-    fun tickTracker(level: ServerLevel) {
-        level.playerData.activePlayers.forEach {
-            val player = (level.getPlayerInAnyDimension(it) ?: return@forEach) as ServerPlayer
+    fun ServerLevel.tickTracker() {
+        this.playerData.activePlayers.forEach {
+            val player = (this.getPlayerInAnyDimension(it) ?: return@forEach) as ServerPlayer
 
-            val trackedPlayer = level.playerData.getPlayerData(it).trackedPlayer
+            val trackedPlayer = this.playerData.getPlayerData(it).trackedPlayer
             if (trackedPlayer != null) {
-                val targetPlayer = level.getPlayerInAnyDimension(trackedPlayer)
+                val targetPlayer = this.getPlayerInAnyDimension(trackedPlayer)
                 if (targetPlayer != null) {
                     val targetDimension = targetPlayer.level().dimension()
                     val dimensionString = when (targetDimension) {
