@@ -1,13 +1,15 @@
 package mcsoc.wildlife.eventhandlers.commands
 
-import com.mojang.brigadier.arguments.IntegerArgumentType
-import com.mojang.brigadier.arguments.StringArgumentType
-import mcsoc.wildlife.permissions.checkSourceAdminPerms
-import mcsoc.wildlife.permissions.checkSourceRunnerPerms
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import net.minecraft.commands.Commands
+import net.minecraft.commands.arguments.StringArgument
+import net.minecraft.commands.arguments.IntegerArgument
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.commands.arguments.UuidArgument
+
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
+
+import mcsoc.wildlife.permissions.checkSourceAdminPerms
+import mcsoc.wildlife.permissions.checkSourceRunnerPerms
 
 
 const val ROOT_NODE = "wildlife"
@@ -22,15 +24,15 @@ internal const val PLAYERS_ARGUMENT = "players"
 private val PLAYERS_ARG get() = Commands.argument(PLAYERS_ARGUMENT, EntityArgument.players())
 
 internal const val POINTS_ARGUMENT = "points"
-private val POINTS_ARG get() = Commands.argument(POINTS_ARGUMENT, IntegerArgumentType.integer())
+private val POINTS_ARG get() = Commands.argument(POINTS_ARGUMENT, IntegerArgument.integer())
 
 internal const val DATAPACK_ARGUMENT = "datapack"
-private val DATAPACK_ARG get() = Commands.argument(DATAPACK_ARGUMENT, StringArgumentType.word())
-    .suggests(DatapackSuggestionProvider())
-
+private val DATAPACK_ARG get() = Commands.argument(DATAPACK_ARGUMENT, StringArgument.word())
+    .suggests(datapackSuggestionProvider)
+    
 internal const val WILDCARD_ARGUMENT = DATAPACK_ARGUMENT
-private val WILDCARD_ARG get() = Commands.argument(WILDCARD_ARGUMENT, StringArgumentType.word())
-    .suggests(WildcardSuggestionProvider())
+private val WILDCARD_ARG get() = Commands.argument(WILDCARD_ARGUMENT, StringArgument.word())
+    .suggests(wildcardSuggestionProvider)
 
 internal const val SOURCE_PLAYER_ARGUMENT = "sourcePlayer"
 private val SOURCE_PLAYER_ARGUMENT_NODE get() = Commands.argument(SOURCE_PLAYER_ARGUMENT, EntityArgument.player())
@@ -66,13 +68,17 @@ fun registerCommands() {
             .then(Commands.literal("add")
                 .requires(checkSourceAdminPerms)
                 .then(PLAYER_ARG
-                    .executes(CommandActions::addPointsToPlayer)
+                    .then(POINTS_ARG
+                        .executes(CommandActions::addPointsToPlayer)
+                    )
                 )
             )
             .then(Commands.literal("remove")
                 .requires(checkSourceAdminPerms)
                 .then(PLAYER_ARG
-                    .executes(CommandActions::removePointsFromPlayer)
+                    .then(POINTS_ARG
+                        .executes(CommandActions::removePointsFromPlayer)
+                    )
                 )
             )
         )

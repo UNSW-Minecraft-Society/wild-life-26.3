@@ -32,10 +32,6 @@ bin/
 
 run/*
 !run/eula.txt
-!run/world/
-
-run/world/*
-
 
 # java
 

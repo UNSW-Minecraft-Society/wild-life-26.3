@@ -38,6 +38,7 @@ class GameStateTracker() : LevelTiedData(), GameDataHolder {
     override lateinit var tiedLevel: ServerLevel
     override var phase: GamePhase = GamePhase.Inactive
     override var pointMultiplier = 1
+    override var sessionNumber: UInt = 0u
     override var activeCard: Wildcard? = null
         get() = if (phase.isRunning) field else null
     private val activeCardOptional get() = Optional.ofNullable(activeCard)
