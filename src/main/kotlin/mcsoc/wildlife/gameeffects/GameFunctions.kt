@@ -8,6 +8,7 @@ import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.datatrackers.playerdata.LifeState
 import mcsoc.wildlife.datatrackers.playerdata.getActivePlayers
 import mcsoc.wildlife.datatrackers.scoreboardDisplay
+import mcsoc.wildlife.utils.PlayerTracker
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
@@ -53,6 +54,7 @@ fun ServerLevel.endCurrentRound(): Int {
     if (!this.gameState.phase.isRunning) return 1
     
     this.gameState.endGame()
+    PlayerTracker.clearGlowing(this, this.playerData.activePlayers)
     this.getActivePlayers().forEach { it.onFinish() }
     this.playerData.onRoundEnd()
     this.gameState.terminate()
@@ -79,6 +81,8 @@ fun ServerLevel.tickGame() {
             )
             it.tickTimer() 
         }
+
+        PlayerTracker.tickTracker(this)
     }
 }
 
