@@ -24,7 +24,7 @@ class PlayerDataTracker() : LevelTiedData(), PlayerDataHolder {
                 .forGetter(PlayerDataTracker::soulboundGroups)
         ).apply(it, ::PlayerDataTracker)}
     }
-    
+
     private constructor(player_data: Map<UUID, PlayerData>, activePlayers: List<UUID>, soulboundGroups: List<SoulboundGroup>) : this() {
         this.player_data.putAll(player_data)
         this.activePlayers.addAll(activePlayers)
