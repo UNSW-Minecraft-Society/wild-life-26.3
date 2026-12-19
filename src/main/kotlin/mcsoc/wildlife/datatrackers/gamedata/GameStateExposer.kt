@@ -1,17 +1,8 @@
 package mcsoc.wildlife.datatrackers.gamedata
 
 import mcsoc.wildlife.wildcards.Wildcard
-import com.mojang.serialization.Codec
-import mcsoc.wildlife.datatrackers.timer.MutableTimeHolder
-import mcsoc.wildlife.datatrackers.timer.TickHolder
-import mcsoc.wildlife.datatrackers.timer.TimeHolder
-import mcsoc.wildlife.utils.runFunction
-import mcsoc.wildlife.utils.ticks
-import mcsoc.wildlife.wildcards.Wildcard
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.StringRepresentable
-import kotlin.time.Duration
-
 
 enum class GamePhase(val isRunning: Boolean, val isActive: Boolean) : StringRepresentable {
     Inactive(false, false),
