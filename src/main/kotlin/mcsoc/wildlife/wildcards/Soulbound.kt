@@ -15,8 +15,12 @@ import kotlin.collections.chunked
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
-val TP_POINT_AWARD = 10
-val TP_FREQUENCY_DIVIDER = 100000.0
+const val TP_POINT_AWARD = 10
+val TP_FREQUENCY_MULTIPLIER = { lifeState : LifeState -> when (lifeState) {
+    LifeState.Green -> 1/100000.0
+    LifeState.Red -> 1/1000000.0
+    LifeState.Inactive -> 0.0
+} }
 val TP_COUNTDOWN_TIME = 10.seconds
 
 fun initSoulbound(level: ServerLevel) {
@@ -126,8 +130,8 @@ private fun calculateGroupTPFrequency(level: ServerLevel, group: SoulboundGroup)
     val groupPlayers = group.playerIDs.mapNotNull { level.getPlayerInAnyDimension(it) }
     val getDistance = { i: Int, j: Int -> groupPlayers[i].distanceTo(groupPlayers[j]) }
     return when (groupPlayers.size) {
-        2 -> getDistance(0, 1) / TP_FREQUENCY_DIVIDER
-        3 -> (getDistance(0, 1) + getDistance(0, 2) + getDistance(1, 2)) / (3 * TP_FREQUENCY_DIVIDER)
+        2 -> getDistance(0, 1) / TP_FREQUENCY_MULTIPLIER(group.lifestate)
+        3 -> (getDistance(0, 1) + getDistance(0, 2) + getDistance(1, 2)) / (3 * TP_FREQUENCY_MULTIPLIER(group.lifestate))
         else -> 0.0
     }
 }
