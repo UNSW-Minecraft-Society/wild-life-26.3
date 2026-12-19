@@ -15,7 +15,7 @@ import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
 val TP_POINT_AWARD = 10
-val TP_FREQUENCY_DIVIDER = 35000.0
+val TP_FREQUENCY_DIVIDER = 100000.0
 val TP_COUNTDOWN_TIME = 10.seconds
 
 fun initSoulbound(level: ServerLevel) {
@@ -51,7 +51,7 @@ fun onDeathSoulbound(level: ServerLevel, killed: ServerPlayer) {
         group.isDying = true
         for (uuid in group.playerIDs) {
             val player = level.getPlayerInAnyDimension(uuid)
-            if (player != null) {
+            if (player != null && uuid != killed.uuid) {
                 player.kill(level)
                 player.sendSystemMessage(Component.literal("Oops! Seems like you were soulbound to ${killed.name.string} who has died."))
             }
