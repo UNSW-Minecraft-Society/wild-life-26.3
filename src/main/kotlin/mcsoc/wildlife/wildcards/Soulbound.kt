@@ -2,6 +2,7 @@ package mcsoc.wildlife.wildcards
 
 import mcsoc.wildlife.datatrackers.eventScheduler
 import mcsoc.wildlife.datatrackers.playerData
+import mcsoc.wildlife.datatrackers.playerdata.LifeState
 import mcsoc.wildlife.datatrackers.playerdata.SoulboundGroup
 import mcsoc.wildlife.utils.sendSound
 import mcsoc.wildlife.utils.sendTitle
@@ -49,6 +50,7 @@ fun onDeathSoulbound(level: ServerLevel, killed: ServerPlayer) {
     val group = level.playerData.getSoulboundPlayerGroup(killed.uuid) ?: return
     if (!group.isDying) {
         group.isDying = true
+        group.lifestate = LifeState.Red
         for (uuid in group.playerIDs) {
             val player = level.getPlayerInAnyDimension(uuid)
             if (player != null && uuid != killed.uuid) {
@@ -62,27 +64,31 @@ fun onDeathSoulbound(level: ServerLevel, killed: ServerPlayer) {
 
 fun shuffleSoulboundGroups(level: ServerLevel) {
     val activePlayerIDs = level.playerData.activePlayers.shuffled()
+    val (redPlayerIDs, nonRedPlayerIDs) = activePlayerIDs.partition { level.playerData.getPlayerData(it).lifestate == LifeState.Red }
     val soulboundGroups = level.playerData.soulboundGroups
     soulboundGroups.clear()
-    soulboundGroups.addAll(groupPlayerIDs(activePlayerIDs))
+    soulboundGroups.addAll(groupPlayerIDs(nonRedPlayerIDs, LifeState.Green))
+    soulboundGroups.addAll(groupPlayerIDs(redPlayerIDs, LifeState.Red))
 }
 
 // updates soulbound groups to pair up any new players
 fun updateSoulboundGroups(level: ServerLevel) {
     val playerData = level.playerData
     val activePlayerIDs = playerData.activePlayers.shuffled()
+    val (redPlayerIDs, nonRedPlayerIDs) = activePlayerIDs.partition { level.playerData.getPlayerData(it).lifestate == LifeState.Red }
     val soulboundGroups = playerData.soulboundGroups
     soulboundGroups.removeAll { it.size != 2 }
-    val unpairedPlayerIDs = activePlayerIDs.filter { playerData.getSoulboundPlayerGroup(it) == null }
+    val unpairedPlayerIDs = nonRedPlayerIDs.filter { playerData.getSoulboundPlayerGroup(it) == null }
     if (unpairedPlayerIDs.size == 1) {
         val lastGroup = soulboundGroups.last()
         soulboundGroups.remove(lastGroup)
         soulboundGroups.add(SoulboundGroup(lastGroup.playerIDs.plus(unpairedPlayerIDs[0]), lastGroup.isTeleporting, lastGroup.isDying))
     }
-    soulboundGroups.addAll(groupPlayerIDs(unpairedPlayerIDs))
+    soulboundGroups.addAll(groupPlayerIDs(unpairedPlayerIDs, LifeState.Green))
 }
 
-private fun groupPlayerIDs(playerIDs: List<UUID>): List<SoulboundGroup> {
+private fun groupPlayerIDs(playerIDs: List<UUID>, lifeState: LifeState = LifeState.Green): List<SoulboundGroup> {
+
     val soulboundGroups = mutableListOf<SoulboundGroup>()
     if (playerIDs.size % 2 == 0) {
         for (pair in playerIDs.chunked(2)) {
@@ -90,10 +96,10 @@ private fun groupPlayerIDs(playerIDs: List<UUID>): List<SoulboundGroup> {
         }
     } else if (playerIDs.size > 1) {
         for (pair in playerIDs.dropLast(3).chunked(2)) {
-            soulboundGroups.add(SoulboundGroup(pair))
+            soulboundGroups.add(SoulboundGroup(pair, false, false, lifeState))
         }
         // (Thoust Worms aren't the only Battle Throuple in town Nowe...)
-        soulboundGroups.add(SoulboundGroup(playerIDs.takeLast(3)))
+        soulboundGroups.add(SoulboundGroup(playerIDs.takeLast(3), false, false, lifeState))
     }
     return soulboundGroups
 }

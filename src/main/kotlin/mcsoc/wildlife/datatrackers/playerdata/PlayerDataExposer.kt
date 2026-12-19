@@ -100,14 +100,18 @@ class PlayerData(val playerName: String) {
         "  lifestate: ${lifestate}\n"
 }
 
-class SoulboundGroup(val playerIDs: List<UUID>, var isTeleporting: Boolean = false, var isDying: Boolean = false) {
+class SoulboundGroup(
+    val playerIDs: List<UUID>, var isTeleporting: Boolean = false,
+    var isDying: Boolean = false, var lifestate: LifeState = LifeState.Green
+) {
     companion object {
         val CODEC: Codec<SoulboundGroup> = RecordCodecBuilder.create{it.group(
             UUIDUtil.STRING_CODEC.listOf()
                 .fieldOf("player_ids")
                 .forGetter(SoulboundGroup::playerIDs),
             Codec.BOOL.fieldOf("is_teleporting").forGetter(SoulboundGroup::isTeleporting),
-            Codec.BOOL.fieldOf("is_dying").forGetter(SoulboundGroup::isDying)
+            Codec.BOOL.fieldOf("is_dying").forGetter(SoulboundGroup::isDying),
+            LifeState.CODEC.fieldOf("lifestate").forGetter(SoulboundGroup::lifestate)
         ).apply(it, ::SoulboundGroup)}
     }
     val size = playerIDs.size
@@ -127,6 +131,7 @@ interface PlayerDataExposer {
 
     fun getSoulboundPlayerGroup(playerID: UUID): SoulboundGroup?
     fun getSoulboundPlayerID(playerID: UUID): UUID?
+    fun lifestateSoulboundGroups(lifestate: LifeState): Collection<SoulboundGroup>
 
     val soulboundGroups: MutableCollection<SoulboundGroup>
 }
@@ -155,4 +160,6 @@ internal interface PlayerDataHolder : PlayerDataExposer {
             groupIDs[(index + 1) % groupIDs.size]
         } else null
     }
+
+    override fun lifestateSoulboundGroups(lifestate: LifeState) = soulboundGroups.filter { it.lifestate == lifestate }
 }
