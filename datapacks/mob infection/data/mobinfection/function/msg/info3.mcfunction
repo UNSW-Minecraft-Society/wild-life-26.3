@@ -1,0 +1,1 @@
+tellraw @a [{"text":"☆ ", bold:true}, {"text":"The team with the largest number of players by the end of the session win XXX points.", bold:false}]

@@ -1,0 +1,6 @@
+{
+    "replace": false,
+    "values": [
+        "events:event_cleanup/on_first_join"
+    ]
+}

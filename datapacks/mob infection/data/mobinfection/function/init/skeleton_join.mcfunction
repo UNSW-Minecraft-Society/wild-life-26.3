@@ -1,0 +1,1 @@
+execute as @a[tag=skeletons] run team join skeletons

@@ -1,0 +1,30 @@
+[x] setup teams/"mobs"
+    - list of mobs:
+        - endermen
+        - skeletons
+        - creepers
+        - zombies
+        - spiders
+[x] give information on how to play
+    - You are a XXX!
+    - Kill people to convert them to your team.
+    - You gain points the longer you are on your original team.
+    - Teams with the largest number of players at the end of the session win XXX points"
+[] give each "mob" a unique ability
+        - endermen:
+        - skeletons:
+        - creepers:
+        - zombies: 
+        - spiders: poison people by hitting them
+[x] handle events on death
+    - once player has died, switch over their team to the person who has killed them
+    - give them the same abilities as team
+    - send message in chat "you are now a XXXX! Kill people to convert them to your team."
+[ ] handle events once killed
+    - give players points for infecting other players
+[x] handle players who join midway through session
+    - randomly assign them a team and tell them the same information
+[x] give points out to players as above (probably handle points after workday -> i don't understand how they're meant to work/proper values to be assigned)
+[x] spawn particles at players on specific teams to indicate which team theyre on
+
+NOTE: team colours are for debugging purposes and will likely be discarded for the actual gameplay

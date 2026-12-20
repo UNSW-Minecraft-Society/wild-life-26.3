@@ -1,0 +1,1 @@
+execute as @a[tag=spiders] run team join spiders

@@ -1,0 +1,1 @@
+execute as @a[tag=endermen] run team join endermen

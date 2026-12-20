@@ -1,0 +1,1 @@
+execute as @a[tag=zombies] run team join zombies

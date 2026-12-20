@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "zombies_infection": {
+      "trigger": "minecraft:entity_killed_player",
+      "conditions": {
+        "player": {
+          "type": "minecraft:inverted",
+          "term": {
+            "type": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:team": "zombies"
+            }
+          }
+        },
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:team": "zombies"
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "mobinfection:on_death/zombies_kill"
+  }
+}

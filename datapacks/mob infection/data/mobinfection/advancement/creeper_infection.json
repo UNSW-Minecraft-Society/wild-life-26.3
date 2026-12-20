@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "creepers_infection": {
+      "trigger": "minecraft:entity_killed_player",
+      "conditions": {
+        "player": {
+          "type": "minecraft:inverted",
+          "term": {
+            "type": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:team": "creepers"
+            }
+          }
+        },
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:team": "creepers"
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "mobinfection:on_death/creepers_kill"
+  }
+}

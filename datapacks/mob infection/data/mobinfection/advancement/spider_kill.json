@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "spiders_kill": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:team": "spiders"
+          }
+        },
+        "entity": {
+          "type": "minecraft:inverted",
+          "term": {
+            "type": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:team": "spiders"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "mobinfection:on_death/award_point_convert"
+  }
+}

@@ -1,0 +1,1 @@
+execute as @a[tag=creepers] run team join creepers
