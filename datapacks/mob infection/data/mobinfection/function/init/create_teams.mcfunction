@@ -5,7 +5,7 @@ team add zombies
 team add spiders
 
 team modify endermen color dark_purple
-team modify creepers color green
+team modify creepers color gold
 team modify skeletons color gray
 team modify spiders color dark_red
 team modify zombies color dark_green

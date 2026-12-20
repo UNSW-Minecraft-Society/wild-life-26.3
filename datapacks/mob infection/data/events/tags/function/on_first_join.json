@@ -1,6 +1,7 @@
 {
     "replace": false,
     "values": [
-        "events:event_cleanup/on_first_join"
+        "events:event_cleanup/on_first_join",
+        "events:handle_player_mid_join"
     ]
 }

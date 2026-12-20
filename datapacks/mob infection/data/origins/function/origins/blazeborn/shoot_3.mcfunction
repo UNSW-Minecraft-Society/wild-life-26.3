@@ -1,0 +1,2 @@
+execute if score @s blazeborn_cooldown matches 119 anchored eyes positioned ^ ^ ^ summon minecraft:small_fireball run function origins:origins/blazeborn/shoot_fireball
+execute if score @s blazeborn_cooldown matches 119 run playsound entity.blaze.shoot master @a[distance=..16]

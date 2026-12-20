@@ -20,7 +20,7 @@
     - once player has died, switch over their team to the person who has killed them
     - give them the same abilities as team
     - send message in chat "you are now a XXXX! Kill people to convert them to your team."
-[ ] handle events once killed
+[x] handle events once killed
     - give players points for infecting other players
 [x] handle players who join midway through session
     - randomly assign them a team and tell them the same information
@@ -28,3 +28,11 @@
 [x] spawn particles at players on specific teams to indicate which team theyre on
 
 NOTE: team colours are for debugging purposes and will likely be discarded for the actual gameplay
+
+tag @a[team=creepers] add blazeborn
+tag @a[team=skeletons] add wraith
+tag @a[team=spiders] add spider
+tag @a[team=endermen] add enderian
+tag @a[team=zombies] add giant
+
+NOTE: per merging w/ origins players now have abilities from the origins datapack. balancing probably required

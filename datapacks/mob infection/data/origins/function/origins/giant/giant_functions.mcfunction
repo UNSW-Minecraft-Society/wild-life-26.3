@@ -1,0 +1,1 @@
+execute as @a[tag=giant] run function origins:origins/giant/giant

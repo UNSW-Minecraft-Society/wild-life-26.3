@@ -11,6 +11,8 @@ tag @a remove skeletons
 tag @a remove zombies
 tag @a remove spiders
 
+execute as @a run function origins:reset_origin
+
 scoreboard objectives remove events.on_join
 scoreboard objectives remove teams_id
 scoreboard objectives remove og_team

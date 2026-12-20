@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:entity_properties",
+  "entity": "this",
+  "predicate": {
+    "slots": {
+      "armor.head": {
+        "predicates": {
+          "minecraft:enchantments": [
+            {
+              "enchantments": "origins:rain_protection"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
