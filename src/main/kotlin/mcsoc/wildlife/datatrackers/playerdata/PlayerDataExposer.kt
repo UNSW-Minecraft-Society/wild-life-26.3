@@ -37,6 +37,8 @@ class PlayerData(val playerName: String) {
         override fun tick() { time += 1.ticks }
         override fun reset() { time = Duration.ZERO }
     }
+    // TODO serialise this!
+    var spoofing: UUID? = null
     
     private constructor(playerName: String, points: List<Int>, multiplier: Int, lifestate: LifeState, timer: Duration) : this(playerName) {
         this.points.addAll(points)
