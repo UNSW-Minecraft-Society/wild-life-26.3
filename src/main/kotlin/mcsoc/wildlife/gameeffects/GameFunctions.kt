@@ -72,9 +72,7 @@ fun ServerLevel.tickGame() {
         for (i in 0u..<this.gameClock.timerSecond) {
             this.playerData.activePlayerData
                 .filter{ it.lifestate == LifeState.Green }
-                .forEach{ 
-                    it.scorePoints(1)
-                }
+                .forEach{ it.scorePoints(1) }
         }
         
         this.playerData.activePlayerData.forEach {
