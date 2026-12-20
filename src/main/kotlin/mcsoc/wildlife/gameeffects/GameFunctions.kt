@@ -19,12 +19,6 @@ import mcsoc.wildlife.datatrackers.scoreboardDisplay
 import mcsoc.wildlife.wildcards.Wildcard
 import mcsoc.wildlife.utils.PlayerTracker
 import mcsoc.wildlife.utils.PlayerTracker.tickTracker
-import net.minecraft.network.chat.Component
-import net.minecraft.server.level.ServerLevel
-import net.minecraft.server.level.ServerPlayer
-import net.minecraft.world.entity.player.Player
-import net.minecraft.world.level.GameType
-import net.minecraft.world.scores.DisplaySlot
 import kotlin.time.Duration.Companion.seconds
 
 
