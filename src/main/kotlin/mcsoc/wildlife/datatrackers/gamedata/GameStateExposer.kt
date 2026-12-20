@@ -1,73 +1,15 @@
 package mcsoc.wildlife.datatrackers.gamedata
 
 import com.mojang.serialization.Codec
+import mcsoc.wildlife.datatrackers.timer.MutableTimeHolder
+import mcsoc.wildlife.datatrackers.timer.TickHolder
+import mcsoc.wildlife.datatrackers.timer.TimeHolder
 import mcsoc.wildlife.utils.runFunction
+import mcsoc.wildlife.utils.ticks
+import mcsoc.wildlife.wildcards.Wildcard
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.StringRepresentable
-
-
-sealed class Wildcard(protected val namespace: String) : StringRepresentable {
-    companion object {
-        val cardList = (Wildcard::class.sealedSubclasses + DatapackWildcard::class.sealedSubclasses)
-            .mapNotNull { it.objectInstance }
-            .toTypedArray()
-            
-        val CODEC: Codec<Wildcard> = StringRepresentable.fromValues{cardList}
-        
-        fun fromNamespace(name: String): Wildcard? {
-            for (card in cardList) {
-                if (card.serializedName == name) return card
-            }
-            return null
-        }
-    }
-    
-    data object Example : DatapackWildcard("example")
-    data object RulesForFools : DatapackWildcard("rulesforfools")
-    data object FlowerPower : DatapackWildcard("flowerpower")
-    
-    data object ControlSwap : Wildcard("controlswap") {
-        override fun init(level: ServerLevel) {
-            // some initControlSwap()
-        }
-        override fun start(level: ServerLevel) {
-            // some startControlSwap()
-        }
-        override fun end(level: ServerLevel) {
-            // some endControlSwap()
-        }
-        override fun terminate(level: ServerLevel) {
-            // some terminateControlSwap()
-        }
-    }
-    
-    
-    sealed class DatapackWildcard(namespace: String) : Wildcard(namespace) {
-        override fun init(level: ServerLevel) {
-            // run function namespace/initialise
-            runFunction(namespace, "interface/initialise", level.server, level = level)
-        }
-        override fun start(level: ServerLevel) {
-            // run function namespace/start
-            runFunction(namespace, "interface/start", level.server, level = level)
-        }
-        override fun end(level: ServerLevel) {
-            // run function namespace/end
-            runFunction(namespace, "interface/end", level.server, level = level)
-        }
-        override fun terminate(level: ServerLevel) {
-            // run function namespace/terminate
-            runFunction(namespace, "interface/terminate", level.server, level = level)
-        }
-    }
-    
-    abstract fun init(level: ServerLevel)
-    abstract fun start(level: ServerLevel)
-    abstract fun end(level: ServerLevel)
-    abstract fun terminate(level: ServerLevel)
-
-    override fun getSerializedName(): String = namespace
-}
+import kotlin.time.Duration
 
 
 enum class GamePhase(val isRunning: Boolean, val isActive: Boolean) : StringRepresentable {
@@ -88,7 +30,7 @@ interface GameStateExposer {
     val phase: GamePhase
     val pointMultiplier: Int
     val sessionNumber: UInt
-    val ticks: Int
+    val ticksPassed: UInt
     
     val activeCard: Wildcard?
     
@@ -98,8 +40,8 @@ interface GameStateExposer {
     fun terminate()
     
     fun tick()
-    fun resetTicks()
-    
+    fun resetTickCount()
+        
     fun resetPointMultiplier()
 }
 
@@ -108,6 +50,12 @@ internal interface GameDataHolder : GameStateExposer {
     override var phase: GamePhase
     override var pointMultiplier: Int
     override var sessionNumber: UInt
+
+    override var ticksPassed: UInt    
+    
+    override fun tick() { ticksPassed++ }
+    override fun resetTickCount() { ticksPassed = 0u }
+    
     override var activeCard: Wildcard?
     
     override fun startCountdown(wildcard: Wildcard) {
@@ -120,7 +68,7 @@ internal interface GameDataHolder : GameStateExposer {
     override fun startGame() {
         phase = GamePhase.Active
         activeCard?.start(tiedLevel)
-        resetTicks()
+        resetTickCount()
     }
     
     override fun endGame() {

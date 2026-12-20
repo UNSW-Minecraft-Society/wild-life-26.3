@@ -3,9 +3,7 @@
 	"package": "mcsoc.wildlife.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"ExampleMixin",
-		"EntityNameTagMixin",
-		"PlayerNameTagColourMixin"
+		"ExampleMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
