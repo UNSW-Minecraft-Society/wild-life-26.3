@@ -30,20 +30,8 @@ public class PotionsMixin {
         return evilEffects.contains(effect);
     }
 
-    public static class FobEffectInstance extends MobEffectInstance {
-        public FobEffectInstance(MobEffectInstance copy) {
-            super(copy);
-        }
-
-        @Override
-        public int getAmplifier() {
-            // 0 corresponds to level I
-            return 0;
-        }
-    }
-
     private static MobEffectInstance fobEffect(MobEffectInstance effect) {
-        return new MobEffectInstance(effect.getEffect(), effect.getDuration(), 1, effect.isAmbient(), effect.isVisible(), effect.showIcon());
+        return new MobEffectInstance(effect.getEffect(), effect.getDuration(), 0, effect.isAmbient(), effect.isVisible(), effect.showIcon());
     }
 
     private static MobEffectInstance conditionalReduceLevel(MobEffectInstance effect) {
