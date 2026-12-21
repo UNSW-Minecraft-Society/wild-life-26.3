@@ -37,8 +37,10 @@ fun ServerLevel.startCountdown(cardId: String): Int {
     // TODO make this not evil pls 
     this.playerData.activePlayers.addAll(this.server.playerList.players.map(Player::getUUID))
     
+    
     this.getActivePlayers().forEach {
         this.scoreboardDisplay.addPlayerToTracking(it.uuid, PLAYER_SCORES_SCOREBOARD, setOf(DisplaySlot.SIDEBAR))
+        
         it.onStartCount() 
     }
     this.gameState.startCountdown(card)
@@ -58,7 +60,12 @@ fun ServerLevel.endCurrentRound(): Int {
     
     this.gameState.endGame()
     this.getActivePlayers().forEach { it.onFinish() }
+    
     this.playerData.onRoundEnd()
+    for (player in this.getActivePlayers()) {
+        player.broadcastTeamOfAll()
+    }
+    
     this.gameState.terminate()
     return 0
 }
@@ -94,6 +101,7 @@ fun ServerLevel.tickGame() {
 
 private fun ServerPlayer.onStartCount() {
     // this.setGameMode(GameType.SPECTATOR)
+    
 }
 
 private fun ServerPlayer.onStartGame() {
