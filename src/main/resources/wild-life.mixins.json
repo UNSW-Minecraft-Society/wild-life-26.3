@@ -5,7 +5,10 @@
 	"mixins": [
 		"ExampleMixin",
 		"EnchantmentMixin",
-		"PotionsMixin"
+		"PotionsMixin",
+		"ItemUseMixin",
+		"AbstractContainerMenuMixin",
+		"InventoryMenuMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
