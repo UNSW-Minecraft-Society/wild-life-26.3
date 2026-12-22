@@ -4,11 +4,17 @@ import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
 import mcsoc.wildlife.WildLife
+import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.gameeffects.endCurrentRound
 import mcsoc.wildlife.gameeffects.startCountdown
 import mcsoc.wildlife.utils.ticks
+import mcsoc.wildlife.utils.PlayerTracker
+import mcsoc.wildlife.utils.PlayerTracker.track
+import mcsoc.wildlife.utils.PlayerTracker.trackNearest
+import mcsoc.wildlife.utils.PlayerTracker.tryTrack
+import mcsoc.wildlife.utils.PlayerTracker.untrack
 import mcsoc.wildlife.wildcards.scheduleGroupTP
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.EntityArgument
@@ -22,7 +28,64 @@ object CommandActions {
         WildLife.LOGGER.info("example command")
         return 1
     }
-    
+
+    fun test(ctx: CommandContext<CommandSourceStack>): Int {
+        return 1
+    }
+
+    fun setPlayerTracking(ctx: CommandContext<CommandSourceStack>): Int {
+        val source = ctx.source
+        val sourcePlayer = EntityArgument.getPlayer(ctx, SOURCE_PLAYER_ARGUMENT)
+        val targetPlayer = EntityArgument.getPlayer(ctx, TARGET_PLAYER_ARGUMENT)
+        source.sendSystemMessage(Component.literal("${sourcePlayer.scoreboardName} is tracking ${targetPlayer.scoreboardName}"))
+
+        sourcePlayer.track(targetPlayer)
+        return 1
+    }
+
+    fun resetPlayerTracking(ctx: CommandContext<CommandSourceStack>): Int {
+        val source = ctx.source
+        val sourcePlayer = EntityArgument.getPlayer(ctx, SOURCE_PLAYER_ARGUMENT)
+        source.sendSystemMessage(Component.literal("${sourcePlayer.scoreboardName} is no longer tracking anyone"))
+
+        sourcePlayer.untrack()
+        return 1
+    }
+
+    fun startTracking(ctx: CommandContext<CommandSourceStack>): Int {
+        val source = ctx.source
+        val sourcePlayer = ctx.source.player ?: run {
+            ctx.source.sendFailure(Component.literal("This command must be run by a player!"))
+            return 0
+        }
+        val targetPlayer = EntityArgument.getPlayer(ctx, TARGET_PLAYER_ARGUMENT)
+
+        sourcePlayer.tryTrack(targetPlayer)
+        return 1
+    }
+
+    fun trackNearest(ctx: CommandContext<CommandSourceStack>): Int {
+        val sourcePlayer = ctx.source.player ?: run {
+            ctx.source.sendFailure(Component.literal("This command must be run by a player!"))
+            return 0
+        }
+
+        sourcePlayer.trackNearest()
+        return 1
+    }
+
+    fun stopTracking(ctx: CommandContext<CommandSourceStack>): Int {
+        val source = ctx.source
+        val sourcePlayer = ctx.source.player ?: run {
+            ctx.source.sendFailure(Component.literal("This command must be run by a player!"))
+            return 0
+        }
+        source.sendSystemMessage(Component.literal("No longer tracking anyone"))
+
+        sourcePlayer.untrack()
+        return 1
+    }
+
     fun startWildcard(ctx: CommandContext<CommandSourceStack>): Int {
         val datapack = StringArgumentType.getString(ctx, DATAPACK_ARGUMENT)
 
@@ -36,9 +99,9 @@ object CommandActions {
             1 - it
         }
     }
-    
+
     fun endWildcard(ctx: CommandContext<CommandSourceStack>): Int {
-        
+
         // trusting that end and terminate are not malformed ig
         return ctx.source.level.endCurrentRound().let{
             when (it) {
@@ -46,10 +109,11 @@ object CommandActions {
                 1 -> ctx.source.sendFailure(Component.literal("No game is currently running!"))
                 else -> {}
             }
-            
+
             1 - it
         }
     }
+
 
     fun querySelfPoints(ctx: CommandContext<CommandSourceStack>): Int {
         val player = ctx.source.player ?: run {
@@ -60,6 +124,7 @@ object CommandActions {
         val points = level.playerData.getPlayerData(player).pointsThisRound
         ctx.source.sendSuccess({Component.literal("You have $points Session Points.")}, false)
 
+
         return points
     }
     fun queryPlayerPoints(ctx: CommandContext<CommandSourceStack>): Int {
@@ -68,12 +133,15 @@ object CommandActions {
         val points = level.playerData.getPlayerData(player).pointsThisRound
         ctx.source.sendSuccess({Component.empty().append(player.displayName).append(" has $points Session Points.")}, false)
 
+
         return points
     }
+
 
     private fun ServerLevel.addPoints(player: UUID, points: Int) {
         this.playerData.getPlayerData(player).pointsThisRound += points
     }
+
 
     fun addPointsToPlayer(ctx: CommandContext<CommandSourceStack>): Int {
         val player = EntityArgument.getPlayer(ctx, PLAYER_ARGUMENT)
@@ -81,8 +149,10 @@ object CommandActions {
         ctx.source.level.addPoints(player.uuid, pointsDelta)
         ctx.source.sendSuccess({Component.literal("Awarded $pointsDelta Session Points to ").append(player.displayName).append(".")}, true)
 
+
         return 0
     }
+
 
     fun removePointsFromPlayer(ctx: CommandContext<CommandSourceStack>): Int {
         val player = EntityArgument.getPlayer(ctx, PLAYER_ARGUMENT)
@@ -90,8 +160,10 @@ object CommandActions {
         ctx.source.level.addPoints(player.uuid, -pointsDelta)
         ctx.source.sendSuccess({Component.literal("Removed $pointsDelta Session Points from ").append(player.displayName).append(".")}, true)
 
+
         return 0
     }
+
 
     fun querySessionTime(ctx: CommandContext<CommandSourceStack>): Int {
         val time = ctx.source.level.gameState.ticksPassed.toInt()

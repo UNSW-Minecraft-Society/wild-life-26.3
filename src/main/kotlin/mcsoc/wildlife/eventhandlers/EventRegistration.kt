@@ -9,4 +9,5 @@ fun registerEvents() {
     registerPlayerConnectionEvents()
     registerPlayerDeathEvent()
     registerDamageEvents()
+    registerEntityInteractEvents()
 }

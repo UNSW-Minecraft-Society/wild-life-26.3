@@ -18,6 +18,9 @@ import mcsoc.wildlife.datatrackers.playerdata.getActivePlayers
 import mcsoc.wildlife.utils.runFunction
 import mcsoc.wildlife.datatrackers.scoreboardDisplay
 import mcsoc.wildlife.wildcards.Wildcard
+import mcsoc.wildlife.utils.PlayerTracker
+import mcsoc.wildlife.utils.PlayerTracker.tickTracker
+import kotlin.time.Duration.Companion.seconds
 
 
 const val PLAYER_SCORES_SCOREBOARD = "scores"
@@ -37,8 +40,10 @@ fun ServerLevel.startCountdown(cardId: String): Int {
     // TODO make this not evil pls 
     this.playerData.activePlayers.addAll(this.server.playerList.players.map(Player::getUUID))
     
+    
     this.getActivePlayers().forEach {
         this.scoreboardDisplay.addPlayerToTracking(it.uuid, PLAYER_SCORES_SCOREBOARD, setOf(DisplaySlot.SIDEBAR))
+        
         it.onStartCount() 
     }
     this.gameState.startCountdown(card)
@@ -57,8 +62,14 @@ fun ServerLevel.endCurrentRound(): Int {
     if (!this.gameState.phase.isRunning) return 1
     
     this.gameState.endGame()
+    PlayerTracker.clearGlowing(this, this.playerData.activePlayers)
     this.getActivePlayers().forEach { it.onFinish() }
+    
     this.playerData.onRoundEnd()
+    for (player in this.getActivePlayers()) {
+        player.broadcastTeamOfAll()
+    }
+    
     this.gameState.terminate()
     return 0
 }
@@ -69,7 +80,7 @@ fun ServerLevel.tickGame() {
         this.getActivePlayers().forEach { it.tickPlayer() }
         level.gameState.tick()
         level.gameState.activeCard?.onTick(this)
-        
+
         // per second
         for (i in 0u..<this.gameClock.timerSecond) {
             this.playerData.activePlayerData
@@ -86,6 +97,8 @@ fun ServerLevel.tickGame() {
             )
             it.tickTimer() 
         }
+
+        this.tickTracker()
     }
 }
 
@@ -94,6 +107,7 @@ fun ServerLevel.tickGame() {
 
 private fun ServerPlayer.onStartCount() {
     // this.setGameMode(GameType.SPECTATOR)
+    
 }
 
 private fun ServerPlayer.onStartGame() {

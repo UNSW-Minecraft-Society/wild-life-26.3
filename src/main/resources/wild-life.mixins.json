@@ -4,7 +4,12 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"ExampleMixin",
-		"ClientboundPlayerInfoUpdatePacketAccessor"
+		"ClientboundPlayerInfoUpdatePacketAccessor",
+		"EnchantmentMixin",
+		"PotionsMixin",
+		"ItemUseMixin",
+		"AbstractContainerMenuMixin",
+		"InventoryMenuMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

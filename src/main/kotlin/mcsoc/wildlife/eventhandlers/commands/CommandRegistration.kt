@@ -37,6 +37,12 @@ internal const val WILDCARD_ARGUMENT = DATAPACK_ARGUMENT
 private val WILDCARD_ARG get() = Commands.argument(WILDCARD_ARGUMENT, StringArgument.word())
     .suggests(wildcardSuggestionProvider)
 
+internal const val SOURCE_PLAYER_ARGUMENT = "sourcePlayer"
+private val SOURCE_PLAYER_ARGUMENT_NODE get() = Commands.argument(SOURCE_PLAYER_ARGUMENT, EntityArgument.player())
+
+internal const val TARGET_PLAYER_ARGUMENT = "targetPlayer"
+private val TARGET_PLAYER_ARGUMENT_NODE get() = Commands.argument(TARGET_PLAYER_ARGUMENT, EntityArgument.player())
+
 fun registerCommands() {
     CommandRegistrationCallback.EVENT.register{dispatcher, buildContext, selection -> dispatcher.register(
     Commands.literal(ROOT_NODE)
@@ -92,6 +98,31 @@ fun registerCommands() {
                     .executes(CommandActions::triggerSoulboundTeleport)
                 )
             )
+        )
+        .then(Commands.literal("setPlayerTracking")
+            .requires(checkSourceRunnerPerms)
+            .then(SOURCE_PLAYER_ARGUMENT_NODE
+                .then(TARGET_PLAYER_ARGUMENT_NODE
+                    .executes(CommandActions::setPlayerTracking)
+                )
+            )
+        )
+        .then(Commands.literal("resetPlayerTracking")
+            .requires(checkSourceRunnerPerms)
+            .then(SOURCE_PLAYER_ARGUMENT_NODE
+                .executes(CommandActions::resetPlayerTracking)
+            )
+        )
+        .then(Commands.literal("startTracking")
+            .then(TARGET_PLAYER_ARGUMENT_NODE
+                .executes(CommandActions::startTracking)
+            )
+        )
+        .then(Commands.literal("trackNearest")
+            .executes(CommandActions::trackNearest)
+        )
+        .then(Commands.literal("stopTracking")
+            .executes(CommandActions::stopTracking)
         )
     )}
 }
