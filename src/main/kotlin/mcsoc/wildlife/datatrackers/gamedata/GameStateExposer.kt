@@ -1,5 +1,11 @@
 package mcsoc.wildlife.datatrackers.gamedata
 
+import com.mojang.serialization.Codec
+import mcsoc.wildlife.datatrackers.timer.MutableTimeHolder
+import mcsoc.wildlife.datatrackers.timer.TickHolder
+import mcsoc.wildlife.datatrackers.timer.TimeHolder
+import mcsoc.wildlife.utils.runFunction
+import mcsoc.wildlife.utils.ticks
 import mcsoc.wildlife.wildcards.Wildcard
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.StringRepresentable
@@ -23,7 +29,7 @@ interface GameStateExposer {
     val pointMultiplier: Int
     val sessionNumber: UInt
     val ticksPassed: UInt
-    
+
     val activeCard: Wildcard?
     
     fun startCountdown(wildcard: Wildcard)
