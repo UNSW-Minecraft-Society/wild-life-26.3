@@ -30,8 +30,8 @@ val TP_FREQUENCY_MULTIPLIER = { lifeState : LifeState -> when (lifeState) {
 } }
 
 val TP_COUNTDOWN_TIME = { phase : SoulboundPhase -> when (phase) {
-    SoulboundPhase.FIRST_HALF -> 10.seconds
-    SoulboundPhase.SECOND_HALF -> 5.seconds
+    SoulboundPhase.FIRST_HALF -> 7.seconds
+    SoulboundPhase.SECOND_HALF -> 4.seconds
     SoulboundPhase.INACTIVE -> 1.seconds
 } }
 
