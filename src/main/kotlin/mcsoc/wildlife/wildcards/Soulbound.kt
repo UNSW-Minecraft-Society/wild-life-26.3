@@ -20,7 +20,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 
-const val GAME_DURATION = 2.hours
+val GAME_DURATION = 2.hours
 const val TP_POINT_AWARD = 10
 const val TP_DAMAGE_PERCENTAGE = 0.01
 val TP_FREQUENCY_MULTIPLIER = { lifeState : LifeState -> when (lifeState) {
