@@ -20,7 +20,7 @@ object PlayerTracker {
         data class Error(val message: String) : TrackableResult
     }
 
-    private fun ServerPlayer.canTrack(target: ServerPlayer): TrackableResult {
+    fun ServerPlayer.canTrack(target: ServerPlayer): TrackableResult {
         if (this.uuid == target.uuid) {
             return TrackableResult.Error("Cannot track yourself")
         }
