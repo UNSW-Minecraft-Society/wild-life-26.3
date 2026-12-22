@@ -43,14 +43,14 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
 
     // Soulbound
     data object Soulbound : Wildcard("soulbound") {
+        var phase: SoulboundPhase = SoulboundPhase.INACTIVE
         override fun init(level: ServerLevel) = initSoulbound(level)
         override fun start(level: ServerLevel) = startSoulbound(level)
         override fun end(level: ServerLevel) = endSoulbound(level)
         override fun terminate(level: ServerLevel) = terminateSoulbound(level)
         override fun onTick(level: ServerLevel) = tickSoulbound(level)
         override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) = onDeathSoulbound(level, killed)
-        override fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) {}
-
+        override fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) = onPlayerDamagedSoulbound(level, damaged)
     }
     
     // Out of Control 
