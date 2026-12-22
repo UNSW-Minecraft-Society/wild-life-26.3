@@ -17,6 +17,9 @@ import mcsoc.wildlife.datatrackers.playerdata.LifeState
 import mcsoc.wildlife.datatrackers.playerdata.getActivePlayers
 import mcsoc.wildlife.datatrackers.scoreboardDisplay
 import mcsoc.wildlife.wildcards.Wildcard
+import mcsoc.wildlife.utils.PlayerTracker
+import mcsoc.wildlife.utils.PlayerTracker.tickTracker
+import kotlin.time.Duration.Companion.seconds
 
 
 const val PLAYER_SCORES_SCOREBOARD = "scores"
@@ -57,6 +60,7 @@ fun ServerLevel.endCurrentRound(): Int {
     if (!this.gameState.phase.isRunning) return 1
     
     this.gameState.endGame()
+    PlayerTracker.clearGlowing(this, this.playerData.activePlayers)
     this.getActivePlayers().forEach { it.onFinish() }
     
     this.playerData.onRoundEnd()
@@ -74,7 +78,7 @@ fun ServerLevel.tickGame() {
         this.getActivePlayers().forEach { it.tickPlayer() }
         level.gameState.tick()
         level.gameState.activeCard?.onTick(this)
-        
+
         // per second
         for (i in 0u..<this.gameClock.timerSecond) {
             this.playerData.activePlayerData
@@ -91,6 +95,8 @@ fun ServerLevel.tickGame() {
             )
             it.tickTimer() 
         }
+
+        this.tickTracker()
     }
 }
 
