@@ -6,13 +6,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import mcsoc.wildlife.datatrackers.LevelDataType
 import mcsoc.wildlife.datatrackers.LevelTiedData
 import mcsoc.wildlife.wildcards.Wildcard
-import mcsoc.wildlife.utils.CODEC
-import mcsoc.wildlife.utils.inWholeTicks
 import net.minecraft.server.level.ServerLevel
-import java.util.Optional
+import java.util.*
+import java.util.Map
+import java.util.function.Function
 import kotlin.jvm.optionals.getOrNull
-import kotlin.time.Duration
-import kotlin.time.TimeSource
 
 
 val UInt.Companion.codec get() = Codec.INT.xmap(Int::toUInt, UInt::toInt)

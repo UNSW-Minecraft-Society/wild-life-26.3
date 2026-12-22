@@ -12,6 +12,7 @@ import net.minecraft.world.level.saveddata.SavedDataType
 import mcsoc.wildlife.WildLife
 import mcsoc.wildlife.datatrackers.displays.BossBarDisplay
 import mcsoc.wildlife.datatrackers.displays.ScoreboardDisplay
+import mcsoc.wildlife.datatrackers.dragondata.DragonDataTracker
 import mcsoc.wildlife.datatrackers.gamedata.GameStateExposer
 import mcsoc.wildlife.datatrackers.gamedata.GameStateTracker
 import mcsoc.wildlife.datatrackers.gameevents.GameEventsExposer
@@ -107,6 +108,7 @@ sealed class LevelDataType<T : LevelTiedData>(val id: String, val default: () ->
     object Scoreboard : LevelDataType<ScoreboardDisplay>("scoreboard", ::ScoreboardDisplay)
     object GameState : LevelDataType<GameStateTracker>("state", ::GameStateTracker, GameStateTracker.CODEC)
     object Teams : LevelDataType<TeamDataTracker>("team", ::TeamDataTracker, TeamDataTracker.CODEC)
+    object DragonData : LevelDataType<DragonDataTracker>("dragondata", ::DragonDataTracker, DragonDataTracker.CODEC)
 }
 
 
