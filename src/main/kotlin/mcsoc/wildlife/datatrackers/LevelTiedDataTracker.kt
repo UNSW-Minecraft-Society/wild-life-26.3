@@ -12,6 +12,7 @@ import net.minecraft.world.level.saveddata.SavedDataType
 import mcsoc.wildlife.WildLife
 import mcsoc.wildlife.datatrackers.displays.BossBarDisplay
 import mcsoc.wildlife.datatrackers.displays.ScoreboardDisplay
+import mcsoc.wildlife.datatrackers.dragondata.DragonDataExposer
 import mcsoc.wildlife.datatrackers.dragondata.DragonDataTracker
 import mcsoc.wildlife.datatrackers.gamedata.GameStateExposer
 import mcsoc.wildlife.datatrackers.gamedata.GameStateTracker
@@ -120,3 +121,4 @@ val ServerLevel.bossBarDisplay: PlayerBossBarHandler get() = this.levelTiedData.
 val ServerLevel.scoreboardDisplay: PlayerScoreboardHandler get() = this.levelTiedData.getDataOfType(LevelDataType.Scoreboard, this)
 val ServerLevel.gameState: GameStateExposer get() = this.levelTiedData.getDataOfType(LevelDataType.GameState, this)
 val ServerLevel.teamData: TeamDataExposer get() = this.levelTiedData.getDataOfType(LevelDataType.Teams, this)
+val ServerLevel.dragonData: DragonDataExposer get() = this.levelTiedData.getDataOfType(LevelDataType.DragonData, this)

@@ -4,7 +4,7 @@ import java.util.*
 
 interface DragonDataExposer {
     val attackers: MutableMap<UUID, Float>
-    val killed: Boolean
+    var killed: Boolean
 }
 
 internal interface DragonDataHolder : DragonDataExposer {

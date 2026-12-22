@@ -1,5 +1,6 @@
 package mcsoc.wildlife.eventhandlers
 
+import mcsoc.wildlife.datatrackers.dragonData
 import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.gameeffects.broadcastTeamOfPlayer
@@ -8,10 +9,11 @@ import mcsoc.wildlife.utils.PlayerTracker.canTrack
 import mcsoc.wildlife.utils.PlayerTracker.untrack
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents
 import net.minecraft.network.chat.Component
-import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon
+import java.util.UUID
 
 
 // percentage of killed player's score awarded for kill
@@ -61,8 +63,33 @@ fun registerDeathEvents() {
         }
     }
 
-    fun dragonDeathEvent(killed: EnderDragon, source: DamageSource) {
-        // Player dragon damage sort, for each give points
+    fun dragonDeathEvent(dragon: EnderDragon, source: DamageSource) {
+        val level = dragon.level() as ServerLevel
+
+        if (level.dragonData.killed) return
+
+        level.dragonData.killed = true
+
+        var attackers : List<Pair<UUID, Float>> = level.dragonData.attackers.toList()
+        attackers = attackers.sortedByDescending { it.second }
+        for (i in attackers.indices) {
+            val attacker = attackers[i].first
+            when (i) {
+                // change points as needed
+                0 -> {
+                    level.playerData.getPlayerData(attacker).scorePoints(2000)
+                }
+                1 -> {
+                    level.playerData.getPlayerData(attacker).scorePoints(1500)
+                }
+                2 -> {
+                    level.playerData.getPlayerData(attacker).scorePoints(1000)
+                }
+                else -> {
+                    level.playerData.getPlayerData(attacker).scorePoints(500)
+                }
+            }
+        }
     }
 
     ServerLivingEntityEvents.AFTER_DEATH.register { killed, source ->
