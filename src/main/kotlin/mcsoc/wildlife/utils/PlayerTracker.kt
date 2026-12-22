@@ -37,7 +37,10 @@ object PlayerTracker {
                 }
             }
             "soulbound" -> {
-                // If target is soulmate, return ERROR: SOULMATE
+                val group = level.playerData.soulboundGroups.find { it.playerIDs.contains(this.uuid) }
+                if (group != null && group.playerIDs.contains(target.uuid)) {
+                    return TrackableResult.Soulmate
+                }
             }
             "flowerpower", "rulesforfools", "festivalnights" -> return TrackableResult.Error("Player tracker is disabled for this wildcard.")
             "sneakyspies", "controlswap", "brilliantbehemoth", "finale" -> {
