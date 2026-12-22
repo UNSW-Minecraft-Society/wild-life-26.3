@@ -27,6 +27,7 @@ class PlayerData(val playerName: String) {
             it.group(
             Codec.STRING.fieldOf("player_name").forGetter(PlayerData::playerName),
             Codec.INT.listOf().fieldOf("points").forGetter(PlayerData::points),
+            Codec.INT.fieldOf("points").forGetter(PlayerData::pointsThisRound),
             Codec.INT.fieldOf("multiplier").forGetter(PlayerData::multiplier),
             LifeState.CODEC.fieldOf("lifestate").forGetter(PlayerData::lifestate),
             Duration.CODEC.fieldOf("timer").forGetter { p -> p.timer.time },
@@ -50,7 +51,7 @@ class PlayerData(val playerName: String) {
     var trackedPlayer: UUID? = null
     var trackingPlayers: MutableList<UUID> = mutableListOf()
 
-    private constructor(playerName: String, points: List<Int>, multiplier: Int, lifestate: LifeState, timer: Duration, trackedPlayer: Optional<UUID>, trackingPlayers: MutableList<UUID>) : this(playerName) {
+    private constructor(playerName: String, points: List<Int>, pointsThisRound: Int, multiplier: Int, lifestate: LifeState, timer: Duration, trackedPlayer: Optional<UUID>, trackingPlayers: MutableList<UUID>) : this(playerName) {
         this.points.addAll(points)
         this.multiplier = multiplier
         this.lifestate = lifestate

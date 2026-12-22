@@ -59,7 +59,6 @@ object CommandActions {
             return 0
         }
         val targetPlayer = EntityArgument.getPlayer(ctx, TARGET_PLAYER_ARGUMENT)
-        source.sendSystemMessage(Component.literal("Now tracking ${targetPlayer.scoreboardName}"))
 
         sourcePlayer.tryTrack(targetPlayer)
         return 1
