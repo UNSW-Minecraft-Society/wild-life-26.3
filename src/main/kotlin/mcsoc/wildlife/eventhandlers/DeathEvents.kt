@@ -49,9 +49,13 @@ fun registerPlayerDeathEvent() {
 
         killedData.trackingPlayers.forEach {
             val tracker = (level.getPlayerInAnyDimension(it) ?: return@forEach) as ServerPlayer
-            if (tracker.canTrack(killed) != PlayerTracker.TrackableResult.Success) {
-                tracker.untrack()
-                tracker.sendSystemMessage(Component.literal("The player you were tracking is no longer trackable."))
+            when (val res = tracker.canTrack(killed)) {
+                is PlayerTracker.TrackableResult.Error -> {
+                    tracker.untrack()
+                    tracker.sendSystemMessage(Component.literal("The player you were tracking is no longer trackable."))
+                    tracker.sendSystemMessage(Component.literal(res.message))
+                }
+                else -> {}
             }
         }
     }

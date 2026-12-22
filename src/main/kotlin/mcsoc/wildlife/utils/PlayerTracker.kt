@@ -18,6 +18,7 @@ object PlayerTracker {
     sealed interface TrackableResult {
         data object Success : TrackableResult
         data class Error(val message: String) : TrackableResult
+        data object Soulmate : TrackableResult
     }
 
     fun ServerPlayer.canTrack(target: ServerPlayer): TrackableResult {
@@ -87,13 +88,12 @@ object PlayerTracker {
                 this.sendSystemMessage(Component.literal("Now tracking ${target.scoreboardName}"))
                 this.track(target)
             }
+            is TrackableResult.Soulmate -> {
+                this.sendSystemMessage(Component.literal("Now tracking ${target.scoreboardName} <3"))
+                this.track(target)
+            }
             is TrackableResult.Error -> {
-                if (result.message == "SOULMATE") {
-                    this.sendSystemMessage(Component.literal("Now tracking ${target.scoreboardName} <3"))
-                    this.track(target)
-                } else {
-                    this.sendSystemMessage(Component.literal(result.message))
-                }
+                this.sendSystemMessage(Component.literal(result.message))
             }
         }
     }

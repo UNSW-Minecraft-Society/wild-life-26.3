@@ -48,14 +48,33 @@ fun registerPlayerConnectionEvents() {
 
         playerData.trackingPlayers.forEach {
             val tracker = (level.getPlayerInAnyDimension(it) ?: return@forEach) as ServerPlayer
-            if (tracker.canTrack(player) != PlayerTracker.TrackableResult.Success) {
-                tracker.untrack()
-                tracker.sendSystemMessage(Component.literal("The player you were tracking is no longer trackable."))
-                // niche case where an online player is tracking an offline player, the online player changes teams (can no longer track offline player) and the offline player rejoins.
+            when (val res = tracker.canTrack(player)) {
+                is PlayerTracker.TrackableResult.Error -> {
+                    tracker.untrack()
+                    tracker.sendSystemMessage(Component.literal("The player you were tracking is no longer trackable."))
+                    tracker.sendSystemMessage(Component.literal(res.message))
+                    // niche case where an online player is tracking an offline player, the online player changes teams (can no longer track offline player) and the offline player rejoins.
+                }
+                else -> {}
             }
         }
 
         player.updateGlowing()
+
+        val trackedPlayer = playerData.trackedPlayer
+        if (trackedPlayer != null) {
+            val trackedServerPlayer = level.getPlayerInAnyDimension(trackedPlayer)
+            if (trackedServerPlayer != null) {
+                when (val res = player.canTrack(trackedServerPlayer as ServerPlayer)) {
+                    is PlayerTracker.TrackableResult.Error -> {
+                        player.untrack()
+                        player.sendSystemMessage(Component.literal("The player you were tracking is no longer trackable."))
+                        player.sendSystemMessage(Component.literal(res.message))
+                    }
+                    else -> {}
+                }
+            }
+        }
     }
     
     ServerPlayerEvents.LEAVE.register{player ->        
