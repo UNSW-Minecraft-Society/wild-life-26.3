@@ -7,6 +7,6 @@ fun registerEvents() {
     registerCommands()
     registerTickEvents()
     registerPlayerConnectionEvents()
-    registerPlayerDeathEvent()
+    registerDeathEvents()
     registerDamageEvents()
 }

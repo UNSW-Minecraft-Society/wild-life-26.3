@@ -10,17 +10,18 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.damagesource.DamageSource
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon
 
 
 // percentage of killed player's score awarded for kill
 const val KILL_CREDIT = 0.1
 
-fun registerPlayerDeathEvent() {
-    ServerLivingEntityEvents.AFTER_DEATH.register{ killed, source ->
-        if (killed !is ServerPlayer) return@register
+fun registerDeathEvents() {
+    fun playerDeathEvent(killed: ServerPlayer, source: DamageSource) {
         val level = killed.level()
         val killedData = level.playerData.getPlayerData(killed)
-        
+
         val killer = source.entity
         level.gameState.activeCard?.onPlayerKill(level, killed, source.entity as? ServerPlayer)
         if (killer is ServerPlayer) {
@@ -30,19 +31,19 @@ fun registerPlayerDeathEvent() {
             ) {
                 killerData.pointsThisRound += (killedData.pointsThisRound * KILL_CREDIT).toInt()
             }
-            
+
             // run some onKill
         }
-        
+
         // run some onDeath that displays title and stuff
-        
+
         killedData.let{
             val next = it.lifestate.next ?: return@let
             it.lifestate = next
-            
+
             for (activePlayerId in level.playerData.activePlayers) {
                 val activePlayer: ServerPlayer = level.server.playerList.getPlayer(activePlayerId) ?: continue
-                
+
                 activePlayer.broadcastTeamOfPlayer(killed, next)
             }
         }
@@ -59,4 +60,18 @@ fun registerPlayerDeathEvent() {
             }
         }
     }
+
+    fun dragonDeathEvent(killed: EnderDragon, source: DamageSource) {
+        // Player dragon damage sort, for each give points
+    }
+
+    ServerLivingEntityEvents.AFTER_DEATH.register { killed, source ->
+        when (killed) {
+            is ServerPlayer -> playerDeathEvent(killed, source)
+            is EnderDragon -> dragonDeathEvent(killed, source)
+        }
+    }
 }
+
+
+
