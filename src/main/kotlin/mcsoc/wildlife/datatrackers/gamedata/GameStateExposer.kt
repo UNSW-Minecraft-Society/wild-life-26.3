@@ -7,7 +7,6 @@ import mcsoc.wildlife.datatrackers.timer.TimeHolder
 import mcsoc.wildlife.utils.runFunction
 import mcsoc.wildlife.utils.ticks
 import mcsoc.wildlife.wildcards.Wildcard
-import mcsoc.wildlife.wildcards.Wildcard
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.StringRepresentable
 import kotlin.time.Duration
