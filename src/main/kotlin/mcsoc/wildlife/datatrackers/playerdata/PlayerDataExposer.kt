@@ -7,7 +7,6 @@ import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.datatrackers.timer.MutableTimeHolder
 import mcsoc.wildlife.utils.CODEC
 import mcsoc.wildlife.utils.ticks
-import net.minecraft.core.UUIDUtil
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.player.Player
 import java.util.*
