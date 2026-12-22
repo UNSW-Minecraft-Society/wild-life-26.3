@@ -69,7 +69,9 @@ fun tickSoulbound(level: ServerLevel) {
     updateSoulboundPhase(level)
     val soulboundGroups = level.playerData.soulboundGroups
     for (group in soulboundGroups) {
-        if (!group.isTeleporting && Random.nextDouble() < calculateGroupTPFrequency(level, group)) {
+        val rand = Random.nextDouble()
+        WildLife.LOGGER("R: $rand, ")
+        if (!group.isTeleporting && rand < calculateGroupTPFrequency(level, group)) {
             group.isTeleporting = true
             scheduleGroupTP(level, group)
         }
@@ -191,8 +193,8 @@ private fun calculateGroupTPFrequency(level: ServerLevel, group: SoulboundGroup)
     val groupPlayers = group.playerIDs.mapNotNull { level.getPlayerInAnyDimension(it) }
     val getDistance = { i: Int, j: Int -> groupPlayers[i].distanceTo(groupPlayers[j]) }
     return when (groupPlayers.size) {
-        2 -> getDistance(0, 1) / TP_FREQUENCY_MULTIPLIER(group.lifestate)
-        3 -> (getDistance(0, 1) + getDistance(0, 2) + getDistance(1, 2)) / (3 * TP_FREQUENCY_MULTIPLIER(group.lifestate))
+        2 -> getDistance(0, 1) * TP_FREQUENCY_MULTIPLIER(group.lifestate)
+        3 -> (getDistance(0, 1) + getDistance(0, 2) + getDistance(1, 2)) * TP_FREQUENCY_MULTIPLIER(group.lifestate) / 3
         else -> 0.0
     }
 }
