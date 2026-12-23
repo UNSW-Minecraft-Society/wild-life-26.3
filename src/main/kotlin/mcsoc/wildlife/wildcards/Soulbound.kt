@@ -24,21 +24,22 @@ import kotlin.time.Duration.Companion.seconds
 val GAME_DURATION = 1.hours
 const val TP_POINT_AWARD = 10
 const val TP_DAMAGE_PERCENTAGE = 0.01
-val TP_FREQUENCY_MULTIPLIER = { lifeState : LifeState -> when (lifeState) {
+
+enum class SoulboundPhase {
+    INACTIVE, FIRST_HALF, SECOND_HALF
+}
+
+val LifeState.TP_FREQUENCY_MULTIPLIER : Double get() { return when (this) {
     LifeState.Green -> 1/100000.0
     LifeState.Red -> 1/1000000.0
     LifeState.Inactive -> 0.0
 } }
 
-val TP_COUNTDOWN_TIME = { phase : SoulboundPhase -> when (phase) {
+val SoulboundPhase.TP_COUNTDOWN_TIME : Duration get() { return when (this) {
     SoulboundPhase.FIRST_HALF -> 7.seconds
     SoulboundPhase.SECOND_HALF -> 4.seconds
     SoulboundPhase.INACTIVE -> 1.seconds
 } }
-
-enum class SoulboundPhase {
-    INACTIVE, FIRST_HALF, SECOND_HALF
-}
 
 fun getTargetSoulboundPhase(gameTime: Duration): SoulboundPhase {
     return if (gameTime < 0.seconds) SoulboundPhase.INACTIVE
@@ -70,7 +71,7 @@ fun tickSoulbound(level: ServerLevel) {
     val soulboundGroups = level.playerData.soulboundGroups
     for (group in soulboundGroups) {
         val rand = Random.nextDouble()
-        WildLife.LOGGER("R: $rand, ")
+        WildLife.LOGGER.info("R: $rand, ")
         if (!group.isTeleporting && rand < calculateGroupTPFrequency(level, group)) {
             group.isTeleporting = true
             scheduleGroupTP(level, group)
@@ -96,8 +97,7 @@ fun onDeathSoulbound(level: ServerLevel, killed: ServerPlayer) {
 
 fun onPlayerDamagedSoulbound(level: ServerLevel, damaged: ServerPlayer) {
     val group = level.playerData.getSoulboundPlayerGroup(damaged.uuid) ?: return
-    if (!group.isTeleporting && Random.nextDouble() < TP_DAMAGE_PERCENTAGE) {
-//        if (Wildcard.Soulbound.phase == SoulboundPhase.SECOND_HALF && !group.isTeleporting && Random.nextDouble() < TP_DAMAGE_PERCENTAGE) {
+    if (Wildcard.Soulbound.phase == SoulboundPhase.SECOND_HALF && !group.isTeleporting && Random.nextDouble() < TP_DAMAGE_PERCENTAGE) {
             group.isTeleporting = true
             scheduleGroupTP(level, group)
     }
@@ -105,7 +105,8 @@ fun onPlayerDamagedSoulbound(level: ServerLevel, damaged: ServerPlayer) {
 
 fun shuffleSoulboundGroups(level: ServerLevel) {
     val activePlayerIDs = level.playerData.activePlayers.shuffled()
-    val (redPlayerIDs, nonRedPlayerIDs) = activePlayerIDs.partition { level.playerData.getPlayerData(it).lifestate == LifeState.Red }
+    val activeAndPresentPlayerIDs = activePlayerIDs.filter { level.getPlayerInAnyDimension(it) != null }
+    val (redPlayerIDs, nonRedPlayerIDs) = activeAndPresentPlayerIDs.partition { level.playerData.getPlayerData(it).lifestate == LifeState.Red }
     val soulboundGroups = level.playerData.soulboundGroups
     soulboundGroups.clear()
     soulboundGroups.addAll(groupPlayerIDs(nonRedPlayerIDs, LifeState.Green))
@@ -175,9 +176,7 @@ fun scheduleGroupTP(level: ServerLevel, group: SoulboundGroup) {
         val nextPlayer = level.getPlayerInAnyDimension(nextPlayerID) ?: continue
 
         level.eventScheduler.queuePlayerTPCountdown(playerID, nextPlayer.position(),
-            nextPlayer.level().dimension(), 4.seconds)
-//        level.eventScheduler.queuePlayerTPCountdown(playerID, nextPlayer.position(),
-//            nextPlayer.level().dimension(), TP_COUNTDOWN_TIME(Wildcard.Soulbound.phase))
+            nextPlayer.level().dimension(), Wildcard.Soulbound.phase.TP_COUNTDOWN_TIME)
 
         if (player is ServerPlayer) {
             player.sendSound(SoundEvents.NOTE_BLOCK_BIT.value())
@@ -193,8 +192,8 @@ private fun calculateGroupTPFrequency(level: ServerLevel, group: SoulboundGroup)
     val groupPlayers = group.playerIDs.mapNotNull { level.getPlayerInAnyDimension(it) }
     val getDistance = { i: Int, j: Int -> groupPlayers[i].distanceTo(groupPlayers[j]) }
     return when (groupPlayers.size) {
-        2 -> getDistance(0, 1) * TP_FREQUENCY_MULTIPLIER(group.lifestate)
-        3 -> (getDistance(0, 1) + getDistance(0, 2) + getDistance(1, 2)) * TP_FREQUENCY_MULTIPLIER(group.lifestate) / 3
+        2 -> getDistance(0, 1) * group.lifestate.TP_FREQUENCY_MULTIPLIER
+        3 -> (getDistance(0, 1) + getDistance(0, 2) + getDistance(1, 2)) * group.lifestate.TP_FREQUENCY_MULTIPLIER / 3
         else -> 0.0
     }
 }
