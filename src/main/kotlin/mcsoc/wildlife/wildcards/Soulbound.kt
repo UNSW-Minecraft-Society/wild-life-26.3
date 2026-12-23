@@ -8,6 +8,7 @@ import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.datatrackers.playerdata.LifeState
 import mcsoc.wildlife.datatrackers.playerdata.SoulboundGroup
 import mcsoc.wildlife.utils.broadcastTitle
+import mcsoc.wildlife.utils.inWholeTicks
 import mcsoc.wildlife.utils.sendSound
 import mcsoc.wildlife.utils.sendTitle
 import net.minecraft.network.chat.Component
@@ -19,14 +20,19 @@ import kotlin.collections.chunked
 import kotlin.random.Random
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-val GAME_DURATION = 1.hours
+val GAME_DURATION = 2.hours.inWholeTicks.toUInt()
 const val TP_POINT_AWARD = 10
 const val TP_DAMAGE_PERCENTAGE = 0.01
 
-enum class SoulboundPhase {
-    INACTIVE, FIRST_HALF, SECOND_HALF
+enum class SoulboundPhase(val isTPOnDamage : Boolean) {
+    INACTIVE(false),
+    FIRST_QUARTER(false),
+    SECOND_QUARTER(false),
+    THIRD_QUARTER(true),
+    FOURTH_QUARTER(true)
 }
 
 val LifeState.TP_FREQUENCY_MULTIPLIER : Double get() { return when (this) {
@@ -36,15 +42,19 @@ val LifeState.TP_FREQUENCY_MULTIPLIER : Double get() { return when (this) {
 } }
 
 val SoulboundPhase.TP_COUNTDOWN_TIME : Duration get() { return when (this) {
-    SoulboundPhase.FIRST_HALF -> 7.seconds
-    SoulboundPhase.SECOND_HALF -> 4.seconds
-    SoulboundPhase.INACTIVE -> 1.seconds
+    SoulboundPhase.FIRST_QUARTER -> 10.seconds
+    SoulboundPhase.SECOND_QUARTER -> 5.seconds
+    SoulboundPhase.THIRD_QUARTER -> 5.seconds
+    SoulboundPhase.FOURTH_QUARTER -> 3.seconds
+    else -> 1.seconds
 } }
 
-fun getTargetSoulboundPhase(gameTime: Duration): SoulboundPhase {
-    return if (gameTime < 0.seconds) SoulboundPhase.INACTIVE
-    else if (gameTime < GAME_DURATION / 2) SoulboundPhase.FIRST_HALF
-    else if (gameTime < GAME_DURATION) SoulboundPhase.SECOND_HALF
+fun getTargetSoulboundPhase(ticksPassed: UInt): SoulboundPhase {
+    return if (ticksPassed < 0u) SoulboundPhase.INACTIVE
+    else if (ticksPassed < GAME_DURATION / 4u) SoulboundPhase.FIRST_QUARTER
+    else if (ticksPassed < GAME_DURATION * 2u / 4u) SoulboundPhase.SECOND_QUARTER
+    else if (ticksPassed < GAME_DURATION * 3u / 4u) SoulboundPhase.THIRD_QUARTER
+    else if (ticksPassed < GAME_DURATION) SoulboundPhase.FOURTH_QUARTER
     else SoulboundPhase.INACTIVE
 }
 
@@ -65,7 +75,7 @@ fun terminateSoulbound(level: ServerLevel) {
 }
 
 fun tickSoulbound(level: ServerLevel) {
-//    if (Wildcard.Soulbound.phase == SoulboundPhase.INACTIVE) return
+    if (Wildcard.Soulbound.phase == SoulboundPhase.INACTIVE) return
     updateSoulboundGroups(level)
     updateSoulboundPhase(level)
     val soulboundGroups = level.playerData.soulboundGroups
@@ -97,7 +107,7 @@ fun onDeathSoulbound(level: ServerLevel, killed: ServerPlayer) {
 
 fun onPlayerDamagedSoulbound(level: ServerLevel, damaged: ServerPlayer) {
     val group = level.playerData.getSoulboundPlayerGroup(damaged.uuid) ?: return
-    if (Wildcard.Soulbound.phase == SoulboundPhase.SECOND_HALF && !group.isTeleporting && Random.nextDouble() < TP_DAMAGE_PERCENTAGE) {
+    if (Wildcard.Soulbound.phase.isTPOnDamage && !group.isTeleporting && Random.nextDouble() < TP_DAMAGE_PERCENTAGE) {
             group.isTeleporting = true
             scheduleGroupTP(level, group)
     }
@@ -132,24 +142,54 @@ fun updateSoulboundGroups(level: ServerLevel) {
 fun updateSoulboundPhase(level: ServerLevel) {
     val wildcard = level.gameState.activeCard
     if (wildcard !is Wildcard || wildcard != Wildcard.Soulbound) return
-    val gameTime = level.gameClock.time
-    WildLife.LOGGER.info("Game Time: $gameTime, Current phase: ${Wildcard.Soulbound.phase}, Target phase: ${getTargetSoulboundPhase(gameTime)}")
-    if (Wildcard.Soulbound.phase == getTargetSoulboundPhase(gameTime)) {
+    val ticksPassed = level.gameState.ticksPassed
+    WildLife.LOGGER.info("Ticks Passed: $ticksPassed, Current phase: ${Wildcard.Soulbound.phase}, Target phase: ${getTargetSoulboundPhase(ticksPassed)}")
+    if (Wildcard.Soulbound.phase == getTargetSoulboundPhase(ticksPassed)) {
         return
     }
-    when (getTargetSoulboundPhase(gameTime)) {
+    when (getTargetSoulboundPhase(ticksPassed)) {
         SoulboundPhase.INACTIVE -> {
             broadcastTitle(level.server, Component.literal("Wildcard Deactivated"))
         }
-        SoulboundPhase.FIRST_HALF -> {
-            broadcastTitle(level.server, Component.literal("Wildcard Activated"), Component.literal("You have been soulbound to someone."))
+        SoulboundPhase.FIRST_QUARTER -> {
+            broadcastTitle(level.server, Component.literal("Soulbound"), Component.literal("You have been soulbound to someone."))
+            for (player in level.server.playerList.players) {
+                player.sendSystemMessage(Component.literal("You are soulbound to ${getBoundPlayerName(level, player.uuid)}!"))
+                player.sendSystemMessage(Component.literal("You will teleport randomly to your soulbound player, this happens more often the further away you are from each other."))
+                player.sendSystemMessage(Component.literal("Additionally your deaths are linked to the player you are bound to, so try to keep yourselves alive!"))
+            }
         }
-        SoulboundPhase.SECOND_HALF -> {
-            broadcastTitle(level.server, Component.literal("Soulbindings Reshuffled"), Component.literal("TP Countdown reduced."))
+        SoulboundPhase.SECOND_QUARTER -> {
             shuffleSoulboundGroups(level)
+            broadcastTitle(level.server, Component.literal("Soulbindings Reshuffled"), Component.literal("TP Countdown reduced."))
+            for (player in level.server.playerList.players) {
+                player.sendSystemMessage(Component.literal("You are now soulbound to ${getBoundPlayerName(level, player.uuid)}"))
+                player.sendSystemMessage(Component.literal("The countdown before teleporting is now faster."))
+            }
+        }
+        SoulboundPhase.THIRD_QUARTER -> {
+            shuffleSoulboundGroups(level)
+            broadcastTitle(level.server, Component.literal("Soulbindings Reshuffled"), Component.literal("You may now TP when taking damage."))
+            for (player in level.server.playerList.players) {
+                player.sendSystemMessage(Component.literal("You are now soulbound to ${getBoundPlayerName(level, player.uuid)}"))
+                player.sendSystemMessage(Component.literal("There is now a chance to teleport if you take damage."))
+            }
+        }
+        SoulboundPhase.FOURTH_QUARTER -> {
+            shuffleSoulboundGroups(level)
+            broadcastTitle(level.server, Component.literal("Soulbindings Reshuffled"), Component.literal("TP Countdown reduced further."))
+            for (player in level.server.playerList.players) {
+                player.sendSystemMessage(Component.literal("You are now soulbound to ${getBoundPlayerName(level, player.uuid)}"))
+                player.sendSystemMessage(Component.literal("The countdown before teleporting is now even faster."))
+            }
         }
     }
-    Wildcard.Soulbound.phase = getTargetSoulboundPhase(gameTime)
+    Wildcard.Soulbound.phase = getTargetSoulboundPhase(ticksPassed)
+}
+
+private fun getBoundPlayerName(level : ServerLevel, playerID: UUID) : String {
+    val boundPlayerID = level.playerData.getSoulboundPlayerID(playerID) ?: return "???"
+    return level.getPlayerInAnyDimension(boundPlayerID)?.name?.string ?: "???"
 }
 
 private fun groupPlayerIDs(playerIDs: List<UUID>, lifeState: LifeState = LifeState.Green): List<SoulboundGroup> {
