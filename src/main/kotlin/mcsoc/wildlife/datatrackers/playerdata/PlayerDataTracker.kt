@@ -18,15 +18,22 @@ class PlayerDataTracker() : LevelTiedData(), PlayerDataHolder {
                 .forGetter(PlayerDataTracker::player_data),
             UUIDUtil.CODEC.listOf()
                 .fieldOf("active_players")
-                .forGetter(PlayerDataTracker::activePlayersList)
+                .forGetter(PlayerDataTracker::activePlayersList),
+            SoulboundGroup.CODEC.listOf()
+                .fieldOf("soulbound_groups")
+                .forGetter(PlayerDataTracker::soulboundGroups)
         ).apply(it, ::PlayerDataTracker)}
     }
-    private constructor(player_data: Map<UUID, PlayerData>, activePlayers: List<UUID>) : this() {
+
+    private constructor(player_data: Map<UUID, PlayerData>, activePlayers: List<UUID>, soulboundGroups: List<SoulboundGroup>) : this() {
         this.player_data.putAll(player_data)
         this.activePlayers.addAll(activePlayers)
+        this.soulboundGroups.addAll(soulboundGroups)
     }
     
     override val player_data: MutableMap<UUID, PlayerData> = mutableMapOf()
     override val activePlayers: MutableCollection<UUID> = mutableSetOf()
     private val activePlayersList get() = activePlayers.toList()
+
+    override val soulboundGroups: MutableList<SoulboundGroup> = mutableListOf()
 }

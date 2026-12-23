@@ -34,7 +34,6 @@ internal const val WILDCARD_ARGUMENT = DATAPACK_ARGUMENT
 private val WILDCARD_ARG get() = Commands.argument(WILDCARD_ARGUMENT, StringArgument.word())
     .suggests(wildcardSuggestionProvider)
 
-
 fun registerCommands() {
     CommandRegistrationCallback.EVENT.register{dispatcher, buildContext, selection -> dispatcher.register(
     Commands.literal(ROOT_NODE)
@@ -42,7 +41,6 @@ fun registerCommands() {
             .executes(CommandActions::example)
         )
         .then(Commands.literal("game")
-            .requires(checkSourceRunnerPerms)
             .then(Commands.literal("start")
                 .then(WILDCARD_ARG
                     .executes(CommandActions::startWildcard)
@@ -60,7 +58,6 @@ fun registerCommands() {
                 )
             )
             .then(Commands.literal("add")
-                .requires(checkSourceAdminPerms)
                 .then(PLAYER_ARG
                     .then(POINTS_ARG
                         .executes(CommandActions::addPointsToPlayer)
@@ -68,7 +65,6 @@ fun registerCommands() {
                 )
             )
             .then(Commands.literal("remove")
-                .requires(checkSourceAdminPerms)
                 .then(PLAYER_ARG
                     .then(POINTS_ARG
                         .executes(CommandActions::removePointsFromPlayer)
@@ -76,8 +72,23 @@ fun registerCommands() {
                 )
             )
         )
-        .then(Commands.literal("time").then(Commands.literal("get")
-            .executes(CommandActions::querySessionTime)
-        ))
+        .then(Commands.literal("time")
+            .then(Commands.literal("get")
+                .executes(CommandActions::querySessionTime)
+            )
+        )
+        .then(Commands.literal("soulbound")
+            .then(Commands.literal("clear")
+                .executes(CommandActions::clearSoulboundGroups)
+            )
+            .then(Commands.literal("get")
+                .executes(CommandActions::getSoulboundGroups)
+            )
+            .then(Commands.literal("trigger_tp")
+                .then(PLAYER_ARG
+                    .executes(CommandActions::triggerSoulboundTeleport)
+                )
+            )
+        )
     )}
 }
