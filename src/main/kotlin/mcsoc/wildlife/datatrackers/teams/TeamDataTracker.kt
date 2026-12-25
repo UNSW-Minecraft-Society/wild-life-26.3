@@ -10,11 +10,10 @@ import net.minecraft.world.scores.Scoreboard
 
 import mcsoc.wildlife.datatrackers.LevelDataType
 import mcsoc.wildlife.datatrackers.LevelTiedData
-import mcsoc.wildlife.datatrackers.playerdata.LifeState
 import mcsoc.wildlife.datatrackers.scoreboardDisplay
 
 
-class TeamDataTracker() : LevelTiedData(), TeamDataHolder {
+class TeamDataTracker : LevelTiedData(), TeamDataHolder {
     override fun getType(): LevelDataType<*> = LevelDataType.PlayerData
     companion object {
         val CODEC: MapCodec<TeamDataTracker> = MapCodec.unit(TeamDataTracker())

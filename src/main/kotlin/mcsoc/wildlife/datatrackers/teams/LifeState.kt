@@ -1,4 +1,4 @@
-package mcsoc.wildlife.datatrackers.playerdata
+package mcsoc.wildlife.datatrackers.teams
 
 import com.mojang.serialization.Codec
 import net.minecraft.ChatFormatting
@@ -7,8 +7,8 @@ import net.minecraft.world.scores.TeamColor
 
 
 sealed class LifeState(
-        val id: String, val next: LifeState?, val friendlyFire: Boolean?, 
-        val teamColour: TeamColor, val chatColour: ChatFormatting
+    val id: String, val next: LifeState?, val friendlyFire: Boolean?,
+    val teamColour: TeamColor, val chatColour: ChatFormatting
 ) : StringRepresentable {
     companion object {
         val values: Set<LifeState> = LifeState::class.sealedSubclasses

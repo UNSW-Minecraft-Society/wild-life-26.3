@@ -1,6 +1,7 @@
 package mcsoc.wildlife.datatrackers.teams
 
-import mcsoc.wildlife.datatrackers.playerdata.LifeState
+import com.mojang.serialization.Codec
+import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import net.minecraft.world.scores.PlayerTeam
 import net.minecraft.world.scores.Scoreboard

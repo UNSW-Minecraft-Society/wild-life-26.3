@@ -1,20 +1,23 @@
 package mcsoc.wildlife.datatrackers.playerdata
 
+import java.util.Optional
+
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+import net.minecraft.core.UUIDUtil
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.entity.player.Player
+
 import mcsoc.wildlife.datatrackers.playerData
+import mcsoc.wildlife.datatrackers.teams.LifeState
 import mcsoc.wildlife.datatrackers.timer.MutableTimeHolder
 import mcsoc.wildlife.utils.CODEC
 import mcsoc.wildlife.utils.ticks
-import net.minecraft.server.level.ServerLevel
-import net.minecraft.world.entity.player.Player
-import java.util.*
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
-import net.minecraft.core.UUIDUtil
-import kotlin.collections.mutableListOf
-import java.util.Optional
-import kotlin.jvm.optionals.getOrNull
+import java.util.UUID
+
 
 
 val POINT_TIME_REQUIREMENT = 100.minutes
@@ -26,7 +29,7 @@ class PlayerData(val playerName: String) {
             it.group(
             Codec.STRING.fieldOf("player_name").forGetter(PlayerData::playerName),
             Codec.INT.listOf().fieldOf("points").forGetter(PlayerData::points),
-            Codec.INT.fieldOf("points").forGetter(PlayerData::pointsThisRound),
+            Codec.INT.fieldOf("pointsThisRound").forGetter(PlayerData::pointsThisRound),
             Codec.INT.fieldOf("multiplier").forGetter(PlayerData::multiplier),
             LifeState.CODEC.fieldOf("lifestate").forGetter(PlayerData::lifestate),
             Duration.CODEC.fieldOf("timer").forGetter { p -> p.timer.time },
@@ -55,7 +58,7 @@ class PlayerData(val playerName: String) {
         this.multiplier = multiplier
         this.lifestate = lifestate
         this.timer.time = timer
-        this.trackedPlayer = trackedPlayer.getOrNull()
+        this.trackedPlayer = trackedPlayer.orElse(null)
         this.trackingPlayers = trackingPlayers.toMutableList()
     }
     
