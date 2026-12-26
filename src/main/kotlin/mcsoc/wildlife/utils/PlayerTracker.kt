@@ -2,7 +2,7 @@ package mcsoc.wildlife.utils
 
 import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.playerData
-import mcsoc.wildlife.datatrackers.playerdata.LifeState
+import mcsoc.wildlife.datatrackers.teams.LifeState
 import mcsoc.wildlife.wildcards.Wildcard
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket
@@ -14,61 +14,54 @@ import net.minecraft.world.level.Level
 import me.superneon4ik.selectiveglowing.SelectiveGlowing
 import java.util.UUID
 
+
+sealed interface TrackableResult {
+    data object Success : TrackableResult
+    
+    abstract class Error(val message: String) : TrackableResult
+    data object TrackSelf: Error("Cannot track yourself.")
+    
+    abstract class WildcardError(message: String) : Error(message)
+    data object GameInactive: WildcardError("No Wildcard active, player tracker disabled.")
+    data object TrackerDisabled: WildcardError("Tracker is disabled for this Wildcard.")
+    data object MobInfectionSameTeam: WildcardError("Cannot track players on your mob's team during Mob Infection.")
+    data object Soulmate : WildcardError("?")
+    
+    abstract class LifeStateError(message: String) : Error(message)
+    data object SelfGreen : LifeStateError("Cannot track players while green during this wildcard.")
+    data object RedTarget : LifeStateError("Cannot track other red players during this wildcard.")
+}
+
 object PlayerTracker {
-    sealed interface TrackableResult {
-        data object Success : TrackableResult
-        data class Error(val message: String) : TrackableResult
-        data object Soulmate : TrackableResult
-    }
+    
 
     fun ServerPlayer.canTrack(target: ServerPlayer): TrackableResult {
         if (this.uuid == target.uuid) {
-            return TrackableResult.Error("Cannot track yourself")
+            return TrackableResult.TrackSelf
         }
         val level = this.level()
-        val activeCard = level.gameState.activeCard ?: return TrackableResult.Error("No Wildcard active, player tracker disabled.")
-
-        when (activeCard.serializedName) {
-            "mobinfection" -> {
-                return if (this.team != target.team) {
-                    TrackableResult.Success
-                } else {
-                    TrackableResult.Error("Cannot track players on your mob's team during Mob Infection.")
-                }
-            }
-            "soulbound" -> {
-                // If target is soulmate, return ERROR: SOULMATE
-            }
-            "flowerpower", "rulesforfools", "festivalnights" -> return TrackableResult.Error("Player tracker is disabled for this wildcard.")
-            "sneakyspies", "controlswap", "brilliantbehemoth", "finale" -> {
-                // Player Tracker Enabled
-            }
-            else -> {
-                // unregistered wildcard so whatever
-            }
-        }
+        val activeCard = level.gameState.activeCard ?: return TrackableResult.GameInactive
+        
+        activeCard.allowsTracking(this, target).takeIf{it is TrackableResult.Error}?.run{return this}
 
         val sourceLifeState = level.playerData.getPlayerData(this).lifestate
         val targetLifeState = level.playerData.getPlayerData(target).lifestate
-        when (val res = sourceLifeState.canTrack(targetLifeState, activeCard)) {
-            is TrackableResult.Error -> return res
-            else -> {}
-        }
+        sourceLifeState.canTrack(targetLifeState, activeCard).takeIf{it is TrackableResult.Error}?.run{return this}
 
         // other restrictions?
 
         return TrackableResult.Success
     }
-
+    
     private fun LifeState.canTrack(target: LifeState, activeCard: Wildcard): TrackableResult {
         when (this) {
-            LifeState.Green -> return TrackableResult.Error("Cannot track players while green during this wildcard.") // Modify later maybe?
+            LifeState.Green -> return TrackableResult.SelfGreen // Modify later maybe?
             LifeState.Red -> {
                 when (target) {
                     LifeState.Green -> {}
                     LifeState.Red -> {
                         if (activeCard.serializedName != "finale") {
-                            return TrackableResult.Error("Cannot track other red players during this wildcard.")
+                            return TrackableResult.RedTarget
                         }
                     }
                     else -> {}
@@ -108,7 +101,7 @@ object PlayerTracker {
             val curr = level.getPlayerByUUID(it) ?: return@forEach
             val dist = sourcePos.distanceTo(curr.position())
 
-            if (this.canTrack(curr as ServerPlayer) == TrackableResult.Success) {
+            if (this.canTrack(curr as ServerPlayer) !is TrackableResult.Error) {
                 if (nearestDist == null) {
                     nearest = curr
                     nearestDist = dist

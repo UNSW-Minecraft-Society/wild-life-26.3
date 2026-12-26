@@ -1,10 +1,12 @@
 package mcsoc.wildlife.wildcards
 
 import com.mojang.serialization.Codec
+import mcsoc.wildlife.utils.TrackableResult
 import mcsoc.wildlife.utils.runFunction
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.util.StringRepresentable
+
 
 /* WILDCARDS:
  *  1: Spring Bloom
@@ -33,7 +35,16 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
     // data object SpringBloom : DatapackWildcard("flowerpower")
     
     // Mob Infection
-    // data object MobInfection : DatapackWildcard("mobinfection")
+    data object MobInfection : DatapackWildcard("mobinfection") {
+        override fun allowsTracking(player: ServerPlayer, target: ServerPlayer): TrackableResult {
+            return if (player.team != target.team) {
+                TrackableResult.Success
+            } else {
+                TrackableResult.MobInfectionSameTeam
+            }
+        }
+    }
+    
     
     // Sneaky Spies
     // data object SneakySpies : DatapackWildcard("sneakyspies")
@@ -43,6 +54,9 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
     
     // Soulbound
     // data object Soulbound : Wildcard("soulbound")
+    //     override fun allowsTracking(player: ServerPlayer, target: ServerPlayer): TrackableResult {
+    //         // If target is soulmate, return ERROR: SOULMATE
+    //     }
     
     // Out of Control 
     data object ControlSwap : Wildcard("controlswap") {
@@ -121,6 +135,7 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
     open fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer? = null) {}
     open fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) {}
 
+    open fun allowsTracking(player: ServerPlayer, target: ServerPlayer): TrackableResult = TrackableResult.TrackerDisabled
 
     override fun getSerializedName(): String = namespace
 }

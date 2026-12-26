@@ -5,8 +5,8 @@ import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket
 import net.minecraft.server.level.ServerPlayer
 
 import mcsoc.wildlife.datatrackers.teamData
-import mcsoc.wildlife.datatrackers.playerdata.LifeState
 import mcsoc.wildlife.datatrackers.playerdata.getActivePlayers
+import mcsoc.wildlife.datatrackers.teams.LifeState
 
 
 fun ServerPlayer.registerClientsidePlayerTeam(state: LifeState) {
