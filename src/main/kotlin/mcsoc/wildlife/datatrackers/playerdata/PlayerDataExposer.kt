@@ -69,15 +69,20 @@ class PlayerData(val playerName: String) {
     fun restoreLife() {
         lifestate = LifeState.Green
     }
-        
-    fun resetData() {
+    
+    private fun resetRoundData() {
         timer.reset()
-        points.clear()
-        pointsThisRound = 0
         multiplier = 1
         lifestate = LifeState.Green
+        pointsThisRound = 0
+        restoreLife()
         trackedPlayer = null
         trackingPlayers.clear()
+    }
+        
+    fun resetData() {
+        resetRoundData()
+        points.clear()
     }
     
     // should be only ticked when active (from level.tickgame())
@@ -97,17 +102,7 @@ class PlayerData(val playerName: String) {
     }
     
     private fun isEligibleForPoints(): Boolean {
-        return timer.time > POINT_TIME_REQUIREMENT
-    }
-    
-    private fun resetRoundData() {
-        timer.reset()
-        multiplier = 1
-        lifestate = LifeState.Green
-        pointsThisRound = 0
-        restoreLife()
-        trackedPlayer = null
-        trackingPlayers.clear()
+        return timer.time > point_time_requirement
     }
     
     override fun toString(): String = 
