@@ -28,3 +28,11 @@ fun ServerPlayer.broadcastTeamOfAll() {
         this.broadcastTeamOfPlayer(player, level.playerData.getPlayerData(player).lifestate)
     }
 }
+
+fun ServerPlayer.broadcastTeamToAll() {
+    val level = this.level()
+    val lifestate = level.playerData.getPlayerData(this).lifestate
+    for (player in level.getActivePlayers()) {
+        player.broadcastTeamOfPlayer(this, lifestate)
+    }
+}

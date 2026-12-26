@@ -46,6 +46,11 @@ private val TARGET_PLAYER_ARGUMENT_NODE get() = Commands.argument(TARGET_PLAYER_
 internal const val TIME_ARGUMENT = "time"
 private val TIME_ARG get() = Commands.argument(TIME_ARGUMENT, TimeArgument.time(0, 144000))
 
+internal const val LIFESTATE_ARGUMENT = "lifestate"
+private val LIFESTATE_ARG get() = Commands.argument(LIFESTATE_ARGUMENT, StringArgument.word())
+    .suggests(lifestateSuggestionProvider)
+
+
 fun registerCommands() {
     CommandRegistrationCallback.EVENT.register{dispatcher, buildContext, selection -> dispatcher.register(
     Commands.literal(ROOT_NODE)
@@ -106,15 +111,13 @@ fun registerCommands() {
             )
         )
         .then(Commands.literal("tracker")
-        .requires(checkSourceRunnerPerms)
+        .requires(checkSourceAdminPerms)
             .then(SOURCE_PLAYER_ARGUMENT_NODE
                 .then(Commands.literal("track")
                     .then(TARGET_PLAYER_ARGUMENT_NODE
                         .executes(CommandActions::setPlayerTracking)
                     )
                 )
-            )
-            .then(SOURCE_PLAYER_ARGUMENT_NODE
                 .then(Commands.literal("reset")
                     .executes(CommandActions::resetPlayerTracking)
                 )
@@ -129,6 +132,19 @@ fun registerCommands() {
             )
             .then(Commands.literal("none")
                 .executes(CommandActions::stopTracking)
+            )
+        )
+        .then(Commands.literal("lifestate")
+            .then(PLAYER_ARG
+                .then(Commands.literal("get")
+                    .executes(CommandActions::getPlayerLifestate)
+                )
+                .then(Commands.literal("set")
+                .requires(checkSourceAdminPerms)
+                    .then(LIFESTATE_ARG
+                        .executes(CommandActions::setPlayerLifestate)
+                    )
+                )
             )
         )
     )}

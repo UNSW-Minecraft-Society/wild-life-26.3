@@ -5,20 +5,18 @@ import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
 import mcsoc.wildlife.WildLife
 import mcsoc.wildlife.datatrackers.playerData
-import mcsoc.wildlife.datatrackers.gameClock
 import mcsoc.wildlife.datatrackers.gameState
-import mcsoc.wildlife.datatrackers.playerData
+import mcsoc.wildlife.datatrackers.teams.LifeState
+import mcsoc.wildlife.gameeffects.broadcastTeamToAll
 import mcsoc.wildlife.gameeffects.endCurrentRound
 import mcsoc.wildlife.gameeffects.startCountdown
-import mcsoc.wildlife.utils.inWholeTicks
-import mcsoc.wildlife.utils.ticks
-import mcsoc.wildlife.utils.PlayerTracker
 import mcsoc.wildlife.utils.PlayerTracker.track
 import mcsoc.wildlife.utils.PlayerTracker.trackNearest
 import mcsoc.wildlife.utils.PlayerTracker.tryTrack
 import mcsoc.wildlife.utils.PlayerTracker.untrack
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.EntityArgument
+import net.minecraft.commands.arguments.StringArgument
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import java.util.UUID
@@ -162,5 +160,30 @@ object CommandActions {
         
         ctx.source.sendSuccess({ Component.literal("The session has progressed $time ticks") }, false)
         return time
+    }
+    
+    // 0 = Spectator, 1 = Green, 2 = Red, (3 = Yellow?)
+    fun getPlayerLifestate(ctx: CommandContext<CommandSourceStack>): Int {
+        val level = ctx.source.level
+        val player = EntityArgument.getPlayer(ctx, PLAYER_ARGUMENT)
+        val state = level.playerData.getPlayerData(player).lifestate
+        
+        ctx.source.sendSystemMessage(Component.literal("Lifestate is ${state.serializedName}."))
+        return state.intId
+    }
+    
+    fun setPlayerLifestate(ctx: CommandContext<CommandSourceStack>): Int {
+        val level = ctx.source.level
+        val player = EntityArgument.getPlayer(ctx, PLAYER_ARGUMENT)
+        val state = LifeState.fromId(StringArgument.getString(ctx, LIFESTATE_ARGUMENT).lowercase())?.also{
+            level.playerData.getPlayerData(player).lifestate = it
+        } ?: run {
+            ctx.source.sendFailure(Component.literal("Invalid Lifestate!"))
+            return 0
+        }
+        player.broadcastTeamToAll()
+        
+        ctx.source.sendSuccess({Component.literal("Lifestate is now ${state.serializedName}.")}, true)
+        return state.intId
     }
 }
