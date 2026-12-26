@@ -18,17 +18,20 @@ import mcsoc.wildlife.client.datatrackers.ClientData;
 
 @Mixin(KeyEntry.class)
 public abstract class KeyEntryMixin {
-
     @ModifyArg(method = "updateChangeButtonMessage", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/Button;setMessage(Lnet/minecraft/network/chat/Component;)V"))
     Component setBindingBlockedMessage(Component msg) {
-        var controlSwapPhase = ClientData.clientControlSwapData.getPhase();
-        if (controlSwapPhase.getMotionScrambled()) {
-            var this_bind = (KeyEntryAccessor) this;
-            if (this_bind.getKey().getCategory().equals(Category.MOVEMENT)) {
+        var controlSwapData = ClientData.clientControlSwapData;
+        var controlSwapPhase = controlSwapData.getPhase();
+        var this_bind = (KeyEntryAccessor) this;
+        
+        if (this_bind.getKey().getCategory().equals(Category.MOVEMENT)) {
+            if (controlSwapPhase.getMotionScrambled()) {
+                // this.setBindingBlockedMessage(Component.literal("No."));
                 return Component.literal("No.");
+            } else if (controlSwapPhase.getKeybindShop() && !controlSwapData.keyIsOwned(this_bind.getKey())) {
+                return Component.literal("500 p");
             }
         }
-
         return msg;
     }
 }

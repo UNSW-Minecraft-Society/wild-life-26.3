@@ -1,34 +1,37 @@
 package mcsoc.wildlife.client.datatrackers.outofcontrol
 
-
-enum class ControlSwapPhase(val motionScrambled: Boolean, val keybindShop: Boolean) {
-    None(false, false) {
-        override fun next() = ControlSwapPhase.Scramble
-    },
-    Scramble(true, false) {
-        override fun next() = ControlSwapPhase.Shop
-    },
-    Shop(false, true) {
-        override fun next() = ControlSwapPhase.Evil
-    },
-    Evil(true, true) {
-        override fun next() = ControlSwapPhase.None
-    };
-    
-    abstract fun next(): ControlSwapPhase
-}
+import net.minecraft.client.KeyMapping
+import mcsoc.wildlife.wildcards.ControlSwapPhase
 
 
 interface ControlSwapExposer {
     val phase: ControlSwapPhase
+    val ownedKeys: Set<KeyMapping>
     
-    fun progress()
+    fun progressPhase()
+    
+    fun purchaseKey(key: KeyMapping): Boolean
+    fun keyIsOwned(key: KeyMapping): Boolean
+    fun clearPurchases()
 }
 
 internal interface ControlSwapHolder : ControlSwapExposer {
     override var phase: ControlSwapPhase
+    override val ownedKeys: MutableSet<KeyMapping>
 
-    override fun progress() {
+    override fun progressPhase() {
         this.phase = this.phase.next()
+    }
+    
+    override fun purchaseKey(key: KeyMapping): Boolean {
+        return ownedKeys.add(key)
+    }
+    
+    override fun keyIsOwned(key: KeyMapping): Boolean {
+        return ownedKeys.contains(key)
+    }
+
+    override fun clearPurchases() {
+        ownedKeys.clear()
     }
 }

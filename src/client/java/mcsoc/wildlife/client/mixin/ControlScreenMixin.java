@@ -5,6 +5,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
@@ -17,6 +18,7 @@ import net.minecraft.network.chat.Component;
 
 import mcsoc.wildlife.client.datatrackers.ClientData;
 import mcsoc.wildlife.WildLife;
+import mcsoc.wildlife.eventhandlers.packets.payloads.ServerboundControlSwapPurchasePayload;
 
 
 @Mixin(ControlsScreen.class)
@@ -32,13 +34,22 @@ public abstract class ControlScreenMixin extends OptionsSubScreen {
         @Override
         public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
             boolean res = super.mouseClicked(event, doubleClick);
-            var controlSwapPhase = ClientData.clientControlSwapData.getPhase();
-            WildLife.LOGGER.info("key cat: {}", this.selectedKey.getCategory());
-
-            if (controlSwapPhase.getMotionScrambled() && this.selectedKey.getCategory().equals(KeyMapping.Category.MOVEMENT)) {
-                this.selectedKey = null;
-                return false;
-            } 
+            var controlSwapData = ClientData.clientControlSwapData;
+            var controlSwapPhase = controlSwapData.getPhase();
+            if (this.selectedKey.getCategory().equals(KeyMapping.Category.MOVEMENT)) {
+                if (controlSwapPhase.getMotionScrambled()) {
+                    this.selectedKey = null;
+                    return false;
+                } else if (controlSwapPhase.getKeybindShop() && !controlSwapData.keyIsOwned(this.selectedKey)) {
+                    WildLife.LOGGER.info("key purchase attempt");
+                    // send purchase packet
+                    ClientPlayNetworking.send(ServerboundControlSwapPurchasePayload.INSTANCE);
+                    controlSwapData.purchaseKey(this.selectedKey);
+                    // this.selectedKey = null;
+                    // return false;
+                }
+            }
+            
             return res;
         }
     }
