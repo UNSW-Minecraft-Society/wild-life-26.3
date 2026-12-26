@@ -1,5 +1,8 @@
 package mcsoc.wildlife.eventhandlers.commands
 
+import mcsoc.wildlife.datatrackers.gameState
+import mcsoc.wildlife.datatrackers.playerdata.pointTimeRequirement
+import mcsoc.wildlife.eventhandlers.packets.payloads.ClientboundControlSwapPhasePayload
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.StringArgument
 import net.minecraft.commands.arguments.IntegerArgument
@@ -10,6 +13,10 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 
 import mcsoc.wildlife.permissions.checkSourceAdminPerms
 import mcsoc.wildlife.permissions.checkSourceRunnerPerms
+import mcsoc.wildlife.utils.ticks
+import mcsoc.wildlife.wildcards.ControlSwapPhase
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
+import net.minecraft.commands.arguments.TimeArgument
 
 
 const val ROOT_NODE = "wildlife"
@@ -40,12 +47,32 @@ private val SOURCE_PLAYER_ARGUMENT_NODE get() = Commands.argument(SOURCE_PLAYER_
 internal const val TARGET_PLAYER_ARGUMENT = "targetPlayer"
 private val TARGET_PLAYER_ARGUMENT_NODE get() = Commands.argument(TARGET_PLAYER_ARGUMENT, EntityArgument.player())
 
+internal const val TIME_ARGUMENT = "time"
+private val TIME_ARG get() = Commands.argument(TIME_ARGUMENT, TimeArgument.time(0, 144000))
+
+internal const val LIFESTATE_ARGUMENT = "lifestate"
+private val LIFESTATE_ARG get() = Commands.argument(LIFESTATE_ARGUMENT, StringArgument.word())
+    .suggests(lifestateSuggestionProvider)
+
 
 fun registerCommands() {
     CommandRegistrationCallback.EVENT.register{dispatcher, buildContext, selection -> dispatcher.register(
     Commands.literal(ROOT_NODE)
         .then(Commands.literal("example")
             .executes(CommandActions::example)
+        )
+        .then(Commands.literal("settings")
+            .requires(checkSourceRunnerPerms)
+            .then(Commands.literal("pointsTime")
+                .then(TIME_ARG
+                    // TODO move this to CommandActions
+                    .executes{ctx ->
+                        val time = IntegerArgument.getInteger(ctx, TIME_ARGUMENT).ticks
+                        pointTimeRequirement = time
+                        1
+                    }
+                )
+            )
         )
         .then(Commands.literal("game")
             .requires(checkSourceRunnerPerms)
@@ -82,33 +109,62 @@ fun registerCommands() {
                 )
             )
         )
-        .then(Commands.literal("time").then(Commands.literal("get")
-            .executes(CommandActions::querySessionTime)
-        ))
-        .then(Commands.literal("setPlayerTracking")
-            .requires(checkSourceRunnerPerms)
+        .then(Commands.literal("time")
+            .then(Commands.literal("get")
+                .executes(CommandActions::querySessionTime)
+            )
+        )
+        .then(Commands.literal("tracker")
+        .requires(checkSourceAdminPerms)
             .then(SOURCE_PLAYER_ARGUMENT_NODE
-                .then(TARGET_PLAYER_ARGUMENT_NODE
-                    .executes(CommandActions::setPlayerTracking)
+                .then(Commands.literal("track")
+                    .then(TARGET_PLAYER_ARGUMENT_NODE
+                        .executes(CommandActions::setPlayerTracking)
+                    )
+                )
+                .then(Commands.literal("reset")
+                    .executes(CommandActions::resetPlayerTracking)
                 )
             )
         )
-        .then(Commands.literal("resetPlayerTracking")
-            .requires(checkSourceRunnerPerms)
-            .then(SOURCE_PLAYER_ARGUMENT_NODE
-                .executes(CommandActions::resetPlayerTracking)
-            )
-        )
-        .then(Commands.literal("startTracking")
+        .then(Commands.literal("track")
             .then(TARGET_PLAYER_ARGUMENT_NODE
                 .executes(CommandActions::startTracking)
             )
+            .then(Commands.literal("nearest")
+                .executes(CommandActions::trackNearest)
+            )
+            .then(Commands.literal("none")
+                .executes(CommandActions::stopTracking)
+            )
         )
-        .then(Commands.literal("trackNearest")
-            .executes(CommandActions::trackNearest)
+        .then(Commands.literal("lifestate")
+            .then(PLAYER_ARG
+                .then(Commands.literal("get")
+                    .executes(CommandActions::getPlayerLifestate)
+                )
+                .then(Commands.literal("set")
+                .requires(checkSourceAdminPerms)
+                    .then(LIFESTATE_ARG
+                        .executes(CommandActions::setPlayerLifestate)
+                    )
+                )
+            )
         )
-        .then(Commands.literal("stopTracking")
-            .executes(CommandActions::stopTracking)
+        .then(Commands.literal("cs_test")
+            .executes{ctx ->
+                val level = ctx.source.level
+                
+                for (player in level.server.playerList.players) {
+                    if (level.gameState.ticksPassed > (20 * 60 * 60).toUInt()) {
+                        ServerPlayNetworking.send(player, ClientboundControlSwapPhasePayload(ControlSwapPhase.Shop))
+                    } else {
+                        ServerPlayNetworking.send(player, ClientboundControlSwapPhasePayload(ControlSwapPhase.Scramble))
+                    }
+                }
+                
+                1
+            }
         )
     )}
 }

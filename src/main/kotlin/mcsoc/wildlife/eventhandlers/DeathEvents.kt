@@ -6,6 +6,7 @@ import mcsoc.wildlife.gameeffects.broadcastTeamOfPlayer
 import mcsoc.wildlife.utils.PlayerTracker
 import mcsoc.wildlife.utils.PlayerTracker.canTrack
 import mcsoc.wildlife.utils.PlayerTracker.untrack
+import mcsoc.wildlife.utils.TrackableResult
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket
@@ -50,7 +51,7 @@ fun registerPlayerDeathEvent() {
         killedData.trackingPlayers.forEach {
             val tracker = (level.getPlayerInAnyDimension(it) ?: return@forEach) as ServerPlayer
             when (val res = tracker.canTrack(killed)) {
-                is PlayerTracker.TrackableResult.Error -> {
+                is TrackableResult.Error -> {
                     tracker.untrack()
                     tracker.sendSystemMessage(Component.literal("The player you were tracking is no longer trackable."))
                     tracker.sendSystemMessage(Component.literal(res.message))
