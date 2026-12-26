@@ -20,7 +20,9 @@ import java.util.UUID
 
 
 
-val POINT_TIME_REQUIREMENT = 100.minutes
+val DEFAULT_POINT_TIME_REQUIREMENT = 100.minutes
+// This is meant to be ephemeral
+var pointTimeRequirement = DEFAULT_POINT_TIME_REQUIREMENT
 
 class PlayerData(val playerName: String) {
 
@@ -102,7 +104,7 @@ class PlayerData(val playerName: String) {
     }
     
     private fun isEligibleForPoints(): Boolean {
-        return timer.time > point_time_requirement
+        return timer.time > pointTimeRequirement
     }
     
     override fun toString(): String = 

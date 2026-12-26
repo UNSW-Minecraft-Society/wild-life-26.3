@@ -1,5 +1,6 @@
 package mcsoc.wildlife.eventhandlers.commands
 
+import mcsoc.wildlife.datatrackers.playerdata.pointTimeRequirement
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.StringArgument
 import net.minecraft.commands.arguments.IntegerArgument
@@ -10,6 +11,8 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 
 import mcsoc.wildlife.permissions.checkSourceAdminPerms
 import mcsoc.wildlife.permissions.checkSourceRunnerPerms
+import mcsoc.wildlife.utils.ticks
+import net.minecraft.commands.arguments.TimeArgument
 
 
 const val ROOT_NODE = "wildlife"
@@ -40,12 +43,27 @@ private val SOURCE_PLAYER_ARGUMENT_NODE get() = Commands.argument(SOURCE_PLAYER_
 internal const val TARGET_PLAYER_ARGUMENT = "targetPlayer"
 private val TARGET_PLAYER_ARGUMENT_NODE get() = Commands.argument(TARGET_PLAYER_ARGUMENT, EntityArgument.player())
 
+internal const val TIME_ARGUMENT = "time"
+private val TIME_ARG get() = Commands.argument(TIME_ARGUMENT, TimeArgument.time(0, 144000))
 
 fun registerCommands() {
     CommandRegistrationCallback.EVENT.register{dispatcher, buildContext, selection -> dispatcher.register(
     Commands.literal(ROOT_NODE)
         .then(Commands.literal("example")
             .executes(CommandActions::example)
+        )
+        .then(Commands.literal("settings")
+            .requires(checkSourceRunnerPerms)
+            .then(Commands.literal("pointsTime")
+                .then(TIME_ARG
+                    // TODO move this to CommandActions
+                    .executes{ctx ->
+                        val time = IntegerArgument.getInteger(ctx, TIME_ARGUMENT).ticks
+                        pointTimeRequirement = time
+                        1
+                    }
+                )
+            )
         )
         .then(Commands.literal("game")
             .requires(checkSourceRunnerPerms)
