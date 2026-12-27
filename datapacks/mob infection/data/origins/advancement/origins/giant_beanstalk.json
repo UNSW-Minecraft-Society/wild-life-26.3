@@ -1,0 +1,22 @@
+{
+  "parent": "origins:origins/giant",
+  "criteria": {
+    "requirement": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:nbt": "{Tags:[\"giant\"]}"
+          }
+        },
+        "items": [
+          {
+            "items": "minecraft:big_dripleaf"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+    "criteria": {
+      "c1": {
+        "trigger": "minecraft:impossible"
+      }
+    }
+  }
