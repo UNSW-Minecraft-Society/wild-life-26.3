@@ -1,1 +1,0 @@
-scoreboard players set @s events.on_join 0

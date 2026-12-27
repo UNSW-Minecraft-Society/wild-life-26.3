@@ -1,1 +1,0 @@
-execute if score infection_start gamestate matches 1 run function mobinfection:on_player_join
