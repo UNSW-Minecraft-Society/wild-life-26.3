@@ -38,7 +38,7 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
     data object MobInfection : DatapackWildcard("mobinfection") {
         override fun allowsTracking(player: ServerPlayer, target: ServerPlayer): TrackableResult {
             return if (player.team != target.team) {
-                TrackableResult.Success
+                TrackableResult.MobInfectionSuccess
             } else {
                 TrackableResult.MobInfectionSameTeam
             }

@@ -16,8 +16,12 @@ import java.util.UUID
 
 
 sealed interface TrackableResult {
-    data object Success : TrackableResult
-    
+    open class Success : TrackableResult
+
+    abstract class SuperSuccess : Success() // Used to bypass sourcelifestate comparisons
+    data object MobInfectionSuccess : SuperSuccess()
+    data object SoulboundSuccess : SuperSuccess()
+
     abstract class Error(val message: String) : TrackableResult
     data object TrackSelf: Error("Cannot track yourself.")
     
@@ -25,8 +29,7 @@ sealed interface TrackableResult {
     data object GameInactive: WildcardError("No Wildcard active, player tracker disabled.")
     data object TrackerDisabled: WildcardError("Tracker is disabled for this Wildcard.")
     data object MobInfectionSameTeam: WildcardError("Cannot track players on your mob's team during Mob Infection.")
-    data object Soulmate : WildcardError("?")
-    
+
     abstract class LifeStateError(message: String) : Error(message)
     data object SelfGreen : LifeStateError("Cannot track players while green during this wildcard.")
     data object RedTarget : LifeStateError("Cannot track other red players during this wildcard.")
@@ -41,8 +44,14 @@ object PlayerTracker {
         }
         val level = this.level()
         val activeCard = level.gameState.activeCard ?: return TrackableResult.GameInactive
-        
-        activeCard.allowsTracking(this, target).takeIf{it is TrackableResult.Error}?.run{return this}
+
+        when (val res = activeCard.allowsTracking(this, target)) {
+            is TrackableResult.Error -> return res
+            is TrackableResult.SuperSuccess -> {
+                return res as? TrackableResult.SoulboundSuccess ?: TrackableResult.Success()
+            }
+            else -> {}
+        }
 
         val sourceLifeState = level.playerData.getPlayerData(this).lifestate
         val targetLifeState = level.playerData.getPlayerData(target).lifestate
@@ -50,7 +59,7 @@ object PlayerTracker {
 
         // other restrictions?
 
-        return TrackableResult.Success
+        return TrackableResult.Success()
     }
     
     private fun LifeState.canTrack(target: LifeState, activeCard: Wildcard): TrackableResult {
@@ -71,18 +80,18 @@ object PlayerTracker {
             else -> {}
         }
 
-        return TrackableResult.Success
+        return TrackableResult.Success()
     }
 
 
     fun ServerPlayer.tryTrack(target: ServerPlayer) {
         when (val result = this.canTrack(target)) {
-            is TrackableResult.Success -> {
-                this.sendSystemMessage(Component.literal("Now tracking ${target.scoreboardName}"))
+            is TrackableResult.SoulboundSuccess -> {
+                this.sendSystemMessage(Component.literal("Now tracking ${target.scoreboardName} <3"))
                 this.track(target)
             }
-            is TrackableResult.Soulmate -> {
-                this.sendSystemMessage(Component.literal("Now tracking ${target.scoreboardName} <3"))
+            is TrackableResult.Success -> {
+                this.sendSystemMessage(Component.literal("Now tracking ${target.scoreboardName}"))
                 this.track(target)
             }
             is TrackableResult.Error -> {
