@@ -64,9 +64,6 @@ fun ServerLevel.endCurrentRound(): Int {
     this.getActivePlayers().forEach { it.onFinish() }
     
     this.playerData.onRoundEnd()
-    for (player in this.getActivePlayers()) {
-        player.broadcastTeamOfAll()
-    }
     
     this.gameState.terminate()
     return 0
