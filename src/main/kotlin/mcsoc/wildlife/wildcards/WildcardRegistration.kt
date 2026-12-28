@@ -55,7 +55,10 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
     // Soulbound
     // data object Soulbound : Wildcard("soulbound")
     //     override fun allowsTracking(player: ServerPlayer, target: ServerPlayer): TrackableResult {
-    //         // If target is soulmate, return ERROR: SOULMATE
+    //         val group = level.playerData.soulboundGroups.find { it.playerIDs.contains(this.uuid) }
+    //                if (group != null && group.playerIDs.contains(target.uuid)) {
+    //                    return TrackableResult.SoulboundSuccess
+    //                }
     //     }
     
     // Out of Control 
