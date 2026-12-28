@@ -128,7 +128,7 @@ interface PlayerDataExposer {
     fun resetData()
     fun onRoundEnd()
     fun getPlayerData(player: UUID, playerName: String = "Err"): PlayerData
-    fun getPlayerData(player: Player) = getPlayerData(player.uuid, player.displayName.string)
+    fun getPlayerData(player: Player) = getPlayerData(player.uuid, player.plainTextName)
     
     val activePlayers: MutableCollection<UUID>
     val activePlayerData: Iterable<PlayerData>
