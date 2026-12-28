@@ -2,9 +2,7 @@ package mcsoc.wildlife.eventhandlers
 
 import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.playerData
-import mcsoc.wildlife.gameeffects.broadcastTeamOfPlayer
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents
-import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket
 import net.minecraft.server.level.ServerPlayer
 
 
@@ -38,8 +36,6 @@ fun registerPlayerDeathEvent() {
             
             for (activePlayerId in level.playerData.activePlayers) {
                 val activePlayer: ServerPlayer = level.server.playerList.getPlayer(activePlayerId) ?: continue
-                
-                activePlayer.broadcastTeamOfPlayer(killed, next)
             }
         }
     }
