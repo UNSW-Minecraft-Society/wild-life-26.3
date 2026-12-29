@@ -64,9 +64,6 @@ fun ServerLevel.endCurrentRound(): Int {
     this.getActivePlayers().forEach { it.onFinish() }
     
     this.playerData.onRoundEnd()
-    for (player in this.getActivePlayers()) {
-        player.broadcastTeamOfAll()
-    }
     
     this.gameState.terminate()
     return 0
@@ -105,11 +102,12 @@ fun ServerLevel.tickGame() {
 
 private fun ServerPlayer.onStartCount() {
     // this.setGameMode(GameType.SPECTATOR)
-    
+    this.level().playerData.getPlayerData(this).lifestate = LifeState.Green
 }
 
 private fun ServerPlayer.onStartGame() {
     this.setGameMode(GameType.SURVIVAL)
+    this.level().playerData.getPlayerData(this).lifestate = LifeState.Green
 }
 
 private fun ServerPlayer.tickPlayer() {
@@ -117,7 +115,7 @@ private fun ServerPlayer.tickPlayer() {
 }
 
 private fun ServerPlayer.onFinish() {
-    this.setGameMode(GameType.SPECTATOR)
+    // this.setGameMode(GameType.SPECTATOR)
     val level = this.level()
     val playerData = level.playerData.getPlayerData(this)
     level.scoreboardDisplay.removePlayerFromTracking(this.uuid, PLAYER_SCORES_SCOREBOARD)
