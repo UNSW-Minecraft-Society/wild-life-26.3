@@ -1,6 +1,8 @@
 package mcsoc.wildlife.eventhandlers.commands
 
+import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.playerdata.pointTimeRequirement
+import mcsoc.wildlife.eventhandlers.packets.payloads.ClientboundControlSwapPhasePayload
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.StringArgument
 import net.minecraft.commands.arguments.IntegerArgument
@@ -12,6 +14,8 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import mcsoc.wildlife.permissions.checkSourceAdminPerms
 import mcsoc.wildlife.permissions.checkSourceRunnerPerms
 import mcsoc.wildlife.utils.ticks
+import mcsoc.wildlife.wildcards.ControlSwapPhase
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.commands.arguments.TimeArgument
 
 
@@ -146,6 +150,21 @@ fun registerCommands() {
                     )
                 )
             )
+        )
+        .then(Commands.literal("cs_test")
+            .executes{ctx ->
+                val level = ctx.source.level
+                
+                for (player in level.server.playerList.players) {
+                    if (level.gameState.ticksPassed > (20 * 60 * 60).toUInt()) {
+                        ServerPlayNetworking.send(player, ClientboundControlSwapPhasePayload(ControlSwapPhase.Shop))
+                    } else {
+                        ServerPlayNetworking.send(player, ClientboundControlSwapPhasePayload(ControlSwapPhase.Scramble))
+                    }
+                }
+                
+                1
+            }
         )
     )}
 }

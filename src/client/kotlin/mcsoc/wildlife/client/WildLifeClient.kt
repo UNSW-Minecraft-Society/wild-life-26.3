@@ -1,16 +1,17 @@
 package mcsoc.wildlife.client
 
-import com.mojang.authlib.minecraft.client.MinecraftClient
 import com.mojang.blaze3d.platform.InputConstants
 import mcsoc.wildlife.WildLife.LOGGER
+import mcsoc.wildlife.client.datatrackers.clientControlSwapData
+import mcsoc.wildlife.client.eventhandlers.packets.registerPayloadHandlers
+import mcsoc.wildlife.eventhandlers.commands.ROOT_NODE
+import mcsoc.wildlife.eventhandlers.packets.registerCustomPayloads
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLevelEvents
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
-import net.minecraft.resources.Identifier
+import net.minecraft.network.chat.Component
 
 
 object WildLifeClient : ClientModInitializer {
@@ -20,16 +21,25 @@ object WildLifeClient : ClientModInitializer {
 
 		val oldJumpKey: KeyMapping? = null
 		
-        ClientCommandRegistrationCallback.EVENT.register {dispatcher, buildContext -> {
-        	dispatcher.register(
-				ClientCommands.literal("debug123").executes { ctx ->
+		registerPayloadHandlers()
+		
+        ClientCommandRegistrationCallback.EVENT.register {dispatcher, buildContext -> 
+			dispatcher.register(
+			ClientCommands.literal(ROOT_NODE + "_test")
+				.then(ClientCommands.literal("rebindKey").executes { ctx ->
 					val jumpKey = Minecraft.getInstance().options.keyJump
 					jumpKey.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_M))
 					KeyMapping.resetMapping()
 					
+					ctx.source.sendFeedback(Component.literal("Rebound jump."))
 					1
-				}
-			)}
-        }
+				})
+				.then(ClientCommands.literal("progressControlSwap").executes { ctx ->
+					clientControlSwapData.progressPhase()
+					ctx.source.sendFeedback(Component.literal("Progressed CS to ${clientControlSwapData.phase}."))
+					1
+				})
+			)
+		}
 	}
 }

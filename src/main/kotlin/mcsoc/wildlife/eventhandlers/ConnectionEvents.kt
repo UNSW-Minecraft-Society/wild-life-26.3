@@ -1,16 +1,22 @@
 package mcsoc.wildlife.eventhandlers
 
+import mcsoc.wildlife.datatrackers.gameClock
+import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.datatrackers.scoreboardDisplay
 import mcsoc.wildlife.datatrackers.teamData
 import mcsoc.wildlife.datatrackers.teams.LifeState
+import mcsoc.wildlife.eventhandlers.packets.payloads.ClientboundControlSwapPhasePayload
 import mcsoc.wildlife.gameeffects.PLAYER_SCORES_SCOREBOARD
 import mcsoc.wildlife.utils.PlayerTracker
 import mcsoc.wildlife.utils.PlayerTracker.canTrack
 import mcsoc.wildlife.utils.PlayerTracker.untrack
 import mcsoc.wildlife.utils.PlayerTracker.updateGlowing
 import mcsoc.wildlife.utils.TrackableResult
+import mcsoc.wildlife.wildcards.ControlSwapPhase
+import mcsoc.wildlife.wildcards.Wildcard
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket
 import net.minecraft.server.level.ServerPlayer
@@ -59,6 +65,14 @@ fun registerPlayerConnectionEvents() {
                     }
                     else -> {}
                 }
+            }
+        }
+        
+        if (level.gameState.activeCard == Wildcard.ControlSwap) {
+            if (level.gameState.ticksPassed > (20 * 60 * 60).toUInt()) {
+                ServerPlayNetworking.send(player, ClientboundControlSwapPhasePayload(ControlSwapPhase.Shop))
+            } else {
+                ServerPlayNetworking.send(player, ClientboundControlSwapPhasePayload(ControlSwapPhase.Scramble))
             }
         }
     }
