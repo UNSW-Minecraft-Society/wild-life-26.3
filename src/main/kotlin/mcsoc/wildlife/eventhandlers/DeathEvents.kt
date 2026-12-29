@@ -76,8 +76,7 @@ fun registerDeathEvents() {
         for (i in attackers.indices) {
             val attacker = attackers[i].first
             val attackerName = level.getPlayerInAnyDimension(attacker)?.scoreboardName ?: "Offline Player"
-            var points: Int
-            points = when (i) {
+            val points: Int = when (i) {
                 // change points as needed
                 0 -> 2000
                 1 -> 1500
