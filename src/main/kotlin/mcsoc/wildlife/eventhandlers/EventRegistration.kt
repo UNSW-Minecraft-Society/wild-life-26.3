@@ -13,4 +13,7 @@ fun registerEvents() {
     registerPayloadHandlers()
     registerPlayerDeathEvent()
     registerDamageEvents()
+
+    registerCustomPayloads()
+    registerPayloadHandlers()
 }

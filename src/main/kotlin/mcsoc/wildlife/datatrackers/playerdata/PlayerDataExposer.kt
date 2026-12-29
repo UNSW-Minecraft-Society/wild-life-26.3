@@ -52,6 +52,8 @@ class PlayerData(val playerName: String) {
         override fun reset() { time = Duration.ZERO }
     }
 
+    // TODO serialise this!
+    var spoofing: UUID? = null
     var trackedPlayer: UUID? = null
     var trackingPlayers: MutableList<UUID> = mutableListOf()
 

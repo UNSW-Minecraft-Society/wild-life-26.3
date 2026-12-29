@@ -1,5 +1,16 @@
 package mcsoc.wildlife.eventhandlers
 
+
+import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.scores.DisplaySlot
+import net.minecraft.world.scores.PlayerTeam
+import net.minecraft.world.scores.Team
+import net.minecraft.network.chat.Component
+
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents
+
 import mcsoc.wildlife.datatrackers.gameClock
 import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.playerData
@@ -15,14 +26,11 @@ import mcsoc.wildlife.utils.PlayerTracker.updateGlowing
 import mcsoc.wildlife.utils.TrackableResult
 import mcsoc.wildlife.wildcards.ControlSwapPhase
 import mcsoc.wildlife.wildcards.Wildcard
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
-import net.minecraft.network.chat.Component
-import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket
-import net.minecraft.server.level.ServerPlayer
-import net.minecraft.world.scores.DisplaySlot
-import net.minecraft.world.scores.PlayerTeam
-import net.minecraft.world.scores.Team
+import mcsoc.wildlife.gameeffects.broadcastPlayerSkinSpoof
+import mcsoc.wildlife.gameeffects.broadcastTeamOfPlayer
+import mcsoc.wildlife.gameeffects.registerClientsidePlayerTeam
+import mcsoc.wildlife.gameeffects.spoofAsPlayerTo
+import mcsoc.wildlife.gameeffects.spoofAsPlayerToAll
 
 
 fun registerPlayerConnectionEvents() {
@@ -75,11 +83,26 @@ fun registerPlayerConnectionEvents() {
                 ServerPlayNetworking.send(player, ClientboundControlSwapPhasePayload(ControlSwapPhase.Scramble))
             }
         }
+        
+        transmitSpoofOnJoin(player)
     }
     
     ServerPlayerEvents.LEAVE.register{player ->        
         player.level().scoreboardDisplay.removePlayerFromTracking(
             player.uuid, PLAYER_SCORES_SCOREBOARD
         )
+    }
+}
+
+fun transmitSpoofOnJoin(player: ServerPlayer) {
+    val level = player.level()
+    level.playerData.getPlayerData(player).spoofing
+        ?.let{ level.server.playerList.getPlayer(it) }
+        ?.let{ player.spoofAsPlayerToAll(it) }
+    
+    for (other in level.server.playerList.players) {
+        level.playerData.getPlayerData(other).spoofing
+            ?.let{ level.server.playerList.getPlayer(it) }
+            ?.let{ other.spoofAsPlayerTo(it, player) }
     }
 }

@@ -5,6 +5,7 @@ import mcsoc.wildlife.eventhandlers.packets.payloads.ClientboundControlSwapPhase
 import mcsoc.wildlife.eventhandlers.packets.payloads.ServerboundControlSwapPurchasePayload
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
+import mcsoc.wildlife.eventhandlers.packets.payloads.ClientboundRefreshPlayerInfoPayload
 
 
 fun registerCustomPayloads() {
@@ -17,6 +18,11 @@ fun registerCustomPayloads() {
     PayloadTypeRegistry.serverboundPlay().register(
         ServerboundControlSwapPurchasePayload.TYPE, 
         ServerboundControlSwapPurchasePayload.CODEC
+    )
+    
+    PayloadTypeRegistry.serverboundPlay().register(
+        ClientboundRefreshPlayerInfoPayload.TYPE, 
+        ClientboundRefreshPlayerInfoPayload.CODEC
     )
 }
 
