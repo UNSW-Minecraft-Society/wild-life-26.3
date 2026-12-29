@@ -1,6 +1,7 @@
 package mcsoc.wildlife.wildcards
 
 import com.mojang.serialization.Codec
+import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.utils.TrackableResult
 import mcsoc.wildlife.utils.runFunction
 import net.minecraft.server.level.ServerLevel
@@ -62,14 +63,15 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
         override fun onTick(level: ServerLevel) = tickSoulbound(level)
         override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) = onDeathSoulbound(level, killed)
         override fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) = onPlayerDamagedSoulbound(level, damaged)
+        override fun allowsTracking(player: ServerPlayer, target: ServerPlayer): TrackableResult {
+            val group = player.level().playerData.getSoulboundPlayerGroup(player.uuid)
+            return if (group != null && group.playerIDs.contains(target.uuid)) {
+                TrackableResult.SoulboundSuccess
+            } else {
+                TrackableResult.Success()
+            }
+        }
     }
-    // data object Soulbound : Wildcard("soulbound")
-    //     override fun allowsTracking(player: ServerPlayer, target: ServerPlayer): TrackableResult {
-    //         val group = level.playerData.soulboundGroups.find { it.playerIDs.contains(this.uuid) }
-    //                if (group != null && group.playerIDs.contains(target.uuid)) {
-    //                    return TrackableResult.SoulboundSuccess
-    //                }
-    //     }
 
     // Out of Control 
     data object ControlSwap : Wildcard("controlswap") {
