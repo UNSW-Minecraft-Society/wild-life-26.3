@@ -4,5 +4,3 @@
 tellraw @a {"text": "Example wildcard has started", "color": "gold"}
 
 scoreboard players set started example 1
-
-

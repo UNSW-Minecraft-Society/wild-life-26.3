@@ -1,0 +1,1 @@
+# this function triggers when a player dies, as the dead player
