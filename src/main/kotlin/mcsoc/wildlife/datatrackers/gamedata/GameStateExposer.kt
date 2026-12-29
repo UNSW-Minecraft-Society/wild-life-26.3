@@ -9,8 +9,6 @@ import mcsoc.wildlife.utils.ticks
 import mcsoc.wildlife.wildcards.Wildcard
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.StringRepresentable
-import kotlin.time.Duration
-
 
 enum class GamePhase(val isRunning: Boolean, val isActive: Boolean) : StringRepresentable {
     Inactive(false, false),
@@ -31,7 +29,7 @@ interface GameStateExposer {
     val pointMultiplier: Int
     val sessionNumber: UInt
     val ticksPassed: UInt
-    
+
     val activeCard: Wildcard?
     
     fun startCountdown(wildcard: Wildcard)
@@ -41,7 +39,7 @@ interface GameStateExposer {
     
     fun tick()
     fun resetTickCount()
-        
+
     fun resetPointMultiplier()
 }
 
@@ -51,11 +49,11 @@ internal interface GameDataHolder : GameStateExposer {
     override var pointMultiplier: Int
     override var sessionNumber: UInt
 
-    override var ticksPassed: UInt    
-    
+    override var ticksPassed: UInt
+
     override fun tick() { ticksPassed++ }
     override fun resetTickCount() { ticksPassed = 0u }
-    
+
     override var activeCard: Wildcard?
     
     override fun startCountdown(wildcard: Wildcard) {

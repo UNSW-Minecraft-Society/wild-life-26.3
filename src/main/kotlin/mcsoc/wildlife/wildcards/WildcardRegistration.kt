@@ -1,6 +1,7 @@
 package mcsoc.wildlife.wildcards
 
 import com.mojang.serialization.Codec
+import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.utils.TrackableResult
 import mcsoc.wildlife.utils.runFunction
 import net.minecraft.server.level.ServerLevel
@@ -12,11 +13,11 @@ import net.minecraft.util.StringRepresentable
  *  1: Spring Bloom
  *  2: Mob Infection
  *  3: Sneaky Spies
- * 
+ *
  *  4: Rules for Fools
  *  5: Soulbound
  *  6: Out of Control
- * 
+ *
  *  7: Brilliant Behemoth
  *  8: Festival Nights
  *  9: Finale
@@ -29,11 +30,11 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
             // call some plugin function
             super.start(level)
         }
-    }    
+    }
     
     // Spring Bloom
     // data object SpringBloom : DatapackWildcard("flowerpower")
-    
+
     // Mob Infection
     data object MobInfection : DatapackWildcard("mobinfection") {
         override fun allowsTracking(player: ServerPlayer, target: ServerPlayer): TrackableResult {
@@ -44,23 +45,34 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
             }
         }
     }
-    
+
     
     // Sneaky Spies
     // data object SneakySpies : DatapackWildcard("sneakyspies")
-    
+
     // Rules for Fools
     data object RulesForFools : DatapackWildcard("rulesforfools")
-    
+
     // Soulbound
-    // data object Soulbound : Wildcard("soulbound")
-    //     override fun allowsTracking(player: ServerPlayer, target: ServerPlayer): TrackableResult {
-    //         val group = level.playerData.soulboundGroups.find { it.playerIDs.contains(this.uuid) }
-    //                if (group != null && group.playerIDs.contains(target.uuid)) {
-    //                    return TrackableResult.SoulboundSuccess
-    //                }
-    //     }
-    
+    data object Soulbound : Wildcard("soulbound") {
+        var phase: SoulboundPhase = SoulboundPhase.INACTIVE
+        override fun init(level: ServerLevel) = initSoulbound(level)
+        override fun start(level: ServerLevel) = startSoulbound(level)
+        override fun end(level: ServerLevel) = endSoulbound(level)
+        override fun terminate(level: ServerLevel) = terminateSoulbound(level)
+        override fun onTick(level: ServerLevel) = tickSoulbound(level)
+        override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) = onDeathSoulbound(level, killed)
+        override fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) = onPlayerDamagedSoulbound(level, damaged)
+        override fun allowsTracking(player: ServerPlayer, target: ServerPlayer): TrackableResult {
+            val group = player.level().playerData.getSoulboundPlayerGroup(player.uuid)
+            return if (group != null && group.playerIDs.contains(target.uuid)) {
+                TrackableResult.SoulboundSuccess
+            } else {
+                TrackableResult.Success()
+            }
+        }
+    }
+
     // Out of Control 
     data object ControlSwap : Wildcard("controlswap") {
         override fun init(level: ServerLevel) = initControlSwap(level)
@@ -68,21 +80,21 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
         override fun end(level: ServerLevel) = endControlSwap(level)
         override fun terminate(level: ServerLevel) = terminateControlSwap(level)
     }
-    
+
     // Festival Nights
     // data object FestivalNights : DatapackWildcard("festivalnights")
-    
+
     // Brilliant Behemoth
     // data object BrilliantBehemoth : DatapackWildcard("brilliantbehemoth")
-    
+
     // Finale
     // data object Finale : Wildcard("finale")
-    
-    
+
+
     // For constructing DatapackWildcards for unknown namespaces (testing). Will not serialise.
     // DO NOT RELY ON THIS!!!
     private class Unregistered(namespace: String) : DatapackWildcard(namespace)
-    
+
     sealed class DatapackWildcard(namespace: String) : Wildcard(namespace) {
         override fun init(level: ServerLevel) {
             // run function namespace/initialise
@@ -133,7 +145,7 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
     abstract fun start(level: ServerLevel)
     abstract fun end(level: ServerLevel)
     abstract fun terminate(level: ServerLevel)
-    
+
     open fun onTick(level: ServerLevel) {}
     open fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer? = null) {}
     open fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) {}

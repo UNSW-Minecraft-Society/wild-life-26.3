@@ -71,7 +71,6 @@ fun registerCommands() {
             )
         )
         .then(Commands.literal("game")
-            .requires(checkSourceRunnerPerms)
             .then(Commands.literal("start")
                 .then(WILDCARD_ARG
                     .executes(CommandActions::startWildcard)
@@ -89,7 +88,6 @@ fun registerCommands() {
                 )
             )
             .then(Commands.literal("add")
-                .requires(checkSourceAdminPerms)
                 .then(PLAYER_ARG
                     .then(POINTS_ARG
                         .executes(CommandActions::addPointsToPlayer)
@@ -97,7 +95,6 @@ fun registerCommands() {
                 )
             )
             .then(Commands.literal("remove")
-                .requires(checkSourceAdminPerms)
                 .then(PLAYER_ARG
                     .then(POINTS_ARG
                         .executes(CommandActions::removePointsFromPlayer)
@@ -144,6 +141,19 @@ fun registerCommands() {
                     .then(LIFESTATE_ARG
                         .executes(CommandActions::setPlayerLifestate)
                     )
+                )
+            )
+        )
+        .then(Commands.literal("soulbound")
+            .then(Commands.literal("clear")
+                .executes(CommandActions::clearSoulboundGroups)
+            )
+            .then(Commands.literal("get")
+                .executes(CommandActions::getSoulboundGroups)
+            )
+            .then(Commands.literal("trigger_tp")
+                .then(PLAYER_ARG
+                    .executes(CommandActions::triggerSoulboundTeleport)
                 )
             )
         )

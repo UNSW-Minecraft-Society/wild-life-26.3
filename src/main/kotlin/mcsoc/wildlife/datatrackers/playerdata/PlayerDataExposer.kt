@@ -71,7 +71,7 @@ class PlayerData(val playerName: String) {
     fun restoreLife() {
         lifestate = LifeState.Green
     }
-    
+
     private fun resetRoundData() {
         timer.reset()
         multiplier = 1
@@ -81,7 +81,7 @@ class PlayerData(val playerName: String) {
         trackedPlayer = null
         trackingPlayers.clear()
     }
-        
+
     fun resetData() {
         resetRoundData()
         points.clear()
@@ -118,6 +118,22 @@ class PlayerData(val playerName: String) {
         "  tracked by: ${trackingPlayers}\n"
 }
 
+class SoulboundGroup(
+    val playerIDs: List<UUID>, var isTeleporting: Boolean = false,
+    var isDying: Boolean = false, var lifestate: LifeState = LifeState.Green
+) {
+    companion object {
+        val CODEC: Codec<SoulboundGroup> = RecordCodecBuilder.create{it.group(
+            UUIDUtil.STRING_CODEC.listOf()
+                .fieldOf("player_ids")
+                .forGetter(SoulboundGroup::playerIDs),
+            Codec.BOOL.fieldOf("is_teleporting").forGetter(SoulboundGroup::isTeleporting),
+            Codec.BOOL.fieldOf("is_dying").forGetter(SoulboundGroup::isDying),
+            LifeState.CODEC.fieldOf("lifestate").forGetter(SoulboundGroup::lifestate)
+        ).apply(it, ::SoulboundGroup)}
+    }
+    val size = playerIDs.size
+}
 
 interface PlayerDataExposer {
     val player_data: Map<UUID, PlayerData>
@@ -130,6 +146,12 @@ interface PlayerDataExposer {
     val activePlayers: MutableCollection<UUID>
     val activePlayerData: Iterable<PlayerData>
         get() = player_data.filter{it.key in activePlayers}.values
+
+    fun getSoulboundPlayerGroup(playerID: UUID): SoulboundGroup?
+    fun getSoulboundPlayerID(playerID: UUID): UUID?
+    fun lifestateSoulboundGroups(lifestate: LifeState): Collection<SoulboundGroup>
+
+    val soulboundGroups: MutableCollection<SoulboundGroup>
 }
 
 fun ServerLevel.getActivePlayers() = this.playerData.activePlayers.shuffled().mapNotNull(this.server.playerList::getPlayer)
@@ -148,4 +170,16 @@ internal interface PlayerDataHolder : PlayerDataExposer {
     override fun onRoundEnd() {
         activePlayerData.forEach { it.onRoundEnd() }
     }
+
+    override fun getSoulboundPlayerGroup(playerID: UUID): SoulboundGroup? = soulboundGroups.find { it.playerIDs.contains(playerID) }
+
+    override fun getSoulboundPlayerID(playerID: UUID): UUID? {
+        val groupIDs = getSoulboundPlayerGroup(playerID)?.playerIDs
+        val index = groupIDs?.indexOf(playerID)
+        return if (index != null && index != -1) {
+            groupIDs[(index + 1) % groupIDs.size]
+        } else null
+    }
+
+    override fun lifestateSoulboundGroups(lifestate: LifeState) = soulboundGroups.filter { it.lifestate == lifestate }
 }
