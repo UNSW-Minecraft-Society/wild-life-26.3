@@ -72,24 +72,23 @@ fun registerDeathEvents() {
 
         var attackers : List<Pair<UUID, Float>> = level.dragonData.attackers.toList()
         attackers = attackers.sortedByDescending { it.second }
+        var message = "\n - Dragon Damage Leaderboard - \n"
         for (i in attackers.indices) {
             val attacker = attackers[i].first
+            val attackerName = level.getPlayerInAnyDimension(attacker)?.scoreboardName ?: "Offline Player"
+            var points = 0
             when (i) {
                 // change points as needed
-                0 -> {
-                    level.playerData.getPlayerData(attacker).scorePoints(2000)
-                }
-                1 -> {
-                    level.playerData.getPlayerData(attacker).scorePoints(1500)
-                }
-                2 -> {
-                    level.playerData.getPlayerData(attacker).scorePoints(1000)
-                }
-                else -> {
-                    level.playerData.getPlayerData(attacker).scorePoints(500)
-                }
+                0 -> points = 2000
+                1 -> points = 1500
+                2 -> points = 1000
+                else -> points = 500
             }
+            message += "${(i + 1)}: $attackerName scored $points points!\n"
+            level.playerData.getPlayerData(attacker).scorePoints(points)
         }
+
+        level.players().forEach { it.sendSystemMessage(Component.literal(message)) }
     }
 
     ServerLivingEntityEvents.AFTER_DEATH.register { killed, source ->
