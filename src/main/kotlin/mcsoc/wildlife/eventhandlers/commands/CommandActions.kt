@@ -6,12 +6,20 @@ import com.mojang.brigadier.context.CommandContext
 import mcsoc.wildlife.WildLife
 import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.playerData
+import mcsoc.wildlife.datatrackers.gameState
+import mcsoc.wildlife.datatrackers.teams.LifeState
+import mcsoc.wildlife.gameeffects.broadcastTeamToAll
 import mcsoc.wildlife.gameeffects.endCurrentRound
 import mcsoc.wildlife.gameeffects.startCountdown
 import mcsoc.wildlife.utils.ticks
 import mcsoc.wildlife.wildcards.scheduleGroupTP
+import mcsoc.wildlife.utils.PlayerTracker.track
+import mcsoc.wildlife.utils.PlayerTracker.trackNearest
+import mcsoc.wildlife.utils.PlayerTracker.tryTrack
+import mcsoc.wildlife.utils.PlayerTracker.untrack
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.EntityArgument
+import net.minecraft.commands.arguments.StringArgument
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import java.util.UUID
@@ -22,7 +30,64 @@ object CommandActions {
         WildLife.LOGGER.info("example command")
         return 1
     }
-    
+
+    fun test(ctx: CommandContext<CommandSourceStack>): Int {
+        return 1
+    }
+
+    fun setPlayerTracking(ctx: CommandContext<CommandSourceStack>): Int {
+        val source = ctx.source
+        val sourcePlayer = EntityArgument.getPlayer(ctx, SOURCE_PLAYER_ARGUMENT)
+        val targetPlayer = EntityArgument.getPlayer(ctx, TARGET_PLAYER_ARGUMENT)
+        source.sendSystemMessage(Component.literal("${sourcePlayer.scoreboardName} is tracking ${targetPlayer.scoreboardName}"))
+
+        sourcePlayer.track(targetPlayer)
+        return 1
+    }
+
+    fun resetPlayerTracking(ctx: CommandContext<CommandSourceStack>): Int {
+        val source = ctx.source
+        val sourcePlayer = EntityArgument.getPlayer(ctx, SOURCE_PLAYER_ARGUMENT)
+        source.sendSystemMessage(Component.literal("${sourcePlayer.scoreboardName} is no longer tracking anyone"))
+
+        sourcePlayer.untrack()
+        return 1
+    }
+
+    fun startTracking(ctx: CommandContext<CommandSourceStack>): Int {
+        val source = ctx.source
+        val sourcePlayer = ctx.source.player ?: run {
+            ctx.source.sendFailure(Component.literal("This command must be run by a player!"))
+            return 0
+        }
+        val targetPlayer = EntityArgument.getPlayer(ctx, TARGET_PLAYER_ARGUMENT)
+
+        sourcePlayer.tryTrack(targetPlayer)
+        return 1
+    }
+
+    fun trackNearest(ctx: CommandContext<CommandSourceStack>): Int {
+        val sourcePlayer = ctx.source.player ?: run {
+            ctx.source.sendFailure(Component.literal("This command must be run by a player!"))
+            return 0
+        }
+
+        sourcePlayer.trackNearest()
+        return 1
+    }
+
+    fun stopTracking(ctx: CommandContext<CommandSourceStack>): Int {
+        val source = ctx.source
+        val sourcePlayer = ctx.source.player ?: run {
+            ctx.source.sendFailure(Component.literal("This command must be run by a player!"))
+            return 0
+        }
+        source.sendSystemMessage(Component.literal("No longer tracking anyone"))
+
+        sourcePlayer.untrack()
+        return 1
+    }
+
     fun startWildcard(ctx: CommandContext<CommandSourceStack>): Int {
         val datapack = StringArgumentType.getString(ctx, DATAPACK_ARGUMENT)
 
@@ -36,9 +101,9 @@ object CommandActions {
             1 - it
         }
     }
-    
+
     fun endWildcard(ctx: CommandContext<CommandSourceStack>): Int {
-        
+
         // trusting that end and terminate are not malformed ig
         return ctx.source.level.endCurrentRound().let{
             when (it) {
@@ -46,7 +111,7 @@ object CommandActions {
                 1 -> ctx.source.sendFailure(Component.literal("No game is currently running!"))
                 else -> {}
             }
-            
+
             1 - it
         }
     }
@@ -134,5 +199,30 @@ object CommandActions {
         group.isTeleporting = true
         scheduleGroupTP(level, group)
         return 1
+    }
+
+    // 0 = Spectator, 1 = Green, 2 = Red, (3 = Yellow?)
+    fun getPlayerLifestate(ctx: CommandContext<CommandSourceStack>): Int {
+        val level = ctx.source.level
+        val player = EntityArgument.getPlayer(ctx, PLAYER_ARGUMENT)
+        val state = level.playerData.getPlayerData(player).lifestate
+
+        ctx.source.sendSystemMessage(Component.literal("Lifestate is ${state.serializedName}."))
+        return state.intId
+    }
+
+    fun setPlayerLifestate(ctx: CommandContext<CommandSourceStack>): Int {
+        val level = ctx.source.level
+        val player = EntityArgument.getPlayer(ctx, PLAYER_ARGUMENT)
+        val state = LifeState.fromId(StringArgument.getString(ctx, LIFESTATE_ARGUMENT).lowercase())?.also{
+            level.playerData.getPlayerData(player).lifestate = it
+        } ?: run {
+            ctx.source.sendFailure(Component.literal("Invalid Lifestate!"))
+            return 0
+        }
+        player.broadcastTeamToAll()
+
+        ctx.source.sendSuccess({Component.literal("Lifestate is now ${state.serializedName}.")}, true)
+        return state.intId
     }
 }

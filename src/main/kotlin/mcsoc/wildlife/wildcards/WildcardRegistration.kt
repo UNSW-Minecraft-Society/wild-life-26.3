@@ -1,10 +1,12 @@
 package mcsoc.wildlife.wildcards
 
 import com.mojang.serialization.Codec
+import mcsoc.wildlife.utils.TrackableResult
 import mcsoc.wildlife.utils.runFunction
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.util.StringRepresentable
+
 
 /* WILDCARDS:
  *  1: Spring Bloom
@@ -33,8 +35,17 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
     // data object SpringBloom : DatapackWildcard("flowerpower")
 
     // Mob Infection
-    // data object MobInfection : DatapackWildcard("mobinfection")
+    data object MobInfection : DatapackWildcard("mobinfection") {
+        override fun allowsTracking(player: ServerPlayer, target: ServerPlayer): TrackableResult {
+            return if (player.team != target.team) {
+                TrackableResult.MobInfectionSuccess
+            } else {
+                TrackableResult.MobInfectionSameTeam
+            }
+        }
+    }
 
+    
     // Sneaky Spies
     // data object SneakySpies : DatapackWildcard("sneakyspies")
 
@@ -52,16 +63,20 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
         override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) = onDeathSoulbound(level, killed)
         override fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) = onPlayerDamagedSoulbound(level, damaged)
     }
-    
+    // data object Soulbound : Wildcard("soulbound")
+    //     override fun allowsTracking(player: ServerPlayer, target: ServerPlayer): TrackableResult {
+    //         val group = level.playerData.soulboundGroups.find { it.playerIDs.contains(this.uuid) }
+    //                if (group != null && group.playerIDs.contains(target.uuid)) {
+    //                    return TrackableResult.SoulboundSuccess
+    //                }
+    //     }
+
     // Out of Control 
     data object ControlSwap : Wildcard("controlswap") {
         override fun init(level: ServerLevel) = initControlSwap(level)
         override fun start(level: ServerLevel) = startControlSwap(level)
         override fun end(level: ServerLevel) = endControlSwap(level)
         override fun terminate(level: ServerLevel) = terminateControlSwap(level)
-        override fun onTick(level: ServerLevel) {}
-        override fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer?) {}
-        override fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) {}
     }
 
     // Festival Nights
@@ -128,9 +143,12 @@ sealed class Wildcard(protected val namespace: String) : StringRepresentable {
     abstract fun start(level: ServerLevel)
     abstract fun end(level: ServerLevel)
     abstract fun terminate(level: ServerLevel)
-    abstract fun onTick(level: ServerLevel)
-    abstract fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer? = null)
-    abstract fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer)
+
+    open fun onTick(level: ServerLevel) {}
+    open fun onPlayerKill(level: ServerLevel, killed: ServerPlayer, killer: ServerPlayer? = null) {}
+    open fun onPlayerDamaged(level: ServerLevel, damaged: ServerPlayer) {}
+
+    open fun allowsTracking(player: ServerPlayer, target: ServerPlayer): TrackableResult = TrackableResult.TrackerDisabled
 
     override fun getSerializedName(): String = namespace
 }

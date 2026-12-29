@@ -4,6 +4,7 @@ import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.suggestion.SuggestionProvider
 import com.mojang.brigadier.suggestion.Suggestions
 import com.mojang.brigadier.suggestion.SuggestionsBuilder
+import mcsoc.wildlife.datatrackers.teams.LifeState
 import mcsoc.wildlife.wildcards.Wildcard
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.suggestions.SuggestionContext
@@ -26,6 +27,14 @@ internal val datapackSuggestionProvider: SuggestionProvider<CommandSourceStack> 
 internal val wildcardSuggestionProvider: SuggestionProvider<CommandSourceStack> = SuggestionProviders.serverOnly{
 	server, ctx, builder -> 
 		Wildcard.cardList
+			.map(StringRepresentable::getSerializedName)
+			.forEach(builder::suggest)
+		builder.buildFuture()
+}
+
+internal val lifestateSuggestionProvider: SuggestionProvider<CommandSourceStack> = SuggestionProviders.serverOnly{
+	server, ctx, builder ->
+		LifeState.values
 			.map(StringRepresentable::getSerializedName)
 			.forEach(builder::suggest)
 		builder.buildFuture()
