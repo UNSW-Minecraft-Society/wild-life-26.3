@@ -5,7 +5,7 @@ import mcsoc.wildlife.datatrackers.eventScheduler
 import mcsoc.wildlife.datatrackers.gameClock
 import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.playerData
-import mcsoc.wildlife.datatrackers.playerdata.LifeState
+import mcsoc.wildlife.datatrackers.teams.LifeState
 import mcsoc.wildlife.datatrackers.playerdata.SoulboundGroup
 import mcsoc.wildlife.utils.broadcastTitle
 import mcsoc.wildlife.utils.inWholeTicks

@@ -6,7 +6,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
 import com.mojang.serialization.Codec
-import com.mojang.serialization.codecs.ListCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import net.minecraft.core.UUIDUtil
 import net.minecraft.server.level.ServerLevel
@@ -17,12 +16,6 @@ import mcsoc.wildlife.datatrackers.teams.LifeState
 import mcsoc.wildlife.datatrackers.timer.MutableTimeHolder
 import mcsoc.wildlife.utils.CODEC
 import mcsoc.wildlife.utils.ticks
-import net.minecraft.core.UUIDUtil
-import net.minecraft.server.level.ServerLevel
-import net.minecraft.world.entity.player.Player
-import java.util.*
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
 import java.util.UUID
 
 
