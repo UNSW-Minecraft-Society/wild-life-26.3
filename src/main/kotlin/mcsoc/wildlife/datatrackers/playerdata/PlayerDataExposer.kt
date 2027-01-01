@@ -32,6 +32,7 @@ class PlayerData(val playerName: String) {
             Codec.STRING.fieldOf("player_name").forGetter(PlayerData::playerName),
             Codec.INT.listOf().fieldOf("points").forGetter(PlayerData::points),
             Codec.INT.fieldOf("pointsThisRound").forGetter(PlayerData::pointsThisRound),
+            Codec.INT.fieldOf("killPointsThisRound").forGetter(PlayerData::killPointsThisRound),
             Codec.INT.fieldOf("multiplier").forGetter(PlayerData::multiplier),
             LifeState.CODEC.fieldOf("lifestate").forGetter(PlayerData::lifestate),
             Duration.CODEC.fieldOf("timer").forGetter { p -> p.timer.time },
@@ -44,6 +45,7 @@ class PlayerData(val playerName: String) {
     val totalPoints get() = points.sum()
 
     var pointsThisRound = 0
+    var killPointsThisRound = 0
     var multiplier = 1
     var lifestate: LifeState = LifeState.Green
     var timer = object : MutableTimeHolder {
@@ -55,8 +57,10 @@ class PlayerData(val playerName: String) {
     var trackedPlayer: UUID? = null
     var trackingPlayers: MutableList<UUID> = mutableListOf()
 
-    private constructor(playerName: String, points: List<Int>, pointsThisRound: Int, multiplier: Int, lifestate: LifeState, timer: Duration, trackedPlayer: Optional<UUID>, trackingPlayers: MutableList<UUID>) : this(playerName) {
+    private constructor(playerName: String, points: List<Int>, pointsThisRound: Int, killedPointsThisRound: Int, multiplier: Int, lifestate: LifeState, timer: Duration, trackedPlayer: Optional<UUID>, trackingPlayers: MutableList<UUID>) : this(playerName) {
         this.points.addAll(points)
+        this.pointsThisRound = pointsThisRound
+        this.killPointsThisRound = killedPointsThisRound
         this.multiplier = multiplier
         this.lifestate = lifestate
         this.timer.time = timer
@@ -77,6 +81,7 @@ class PlayerData(val playerName: String) {
         multiplier = 1
         lifestate = LifeState.Green
         pointsThisRound = 0
+        killPointsThisRound = 0
         restoreLife()
         trackedPlayer = null
         trackingPlayers.clear()
@@ -112,6 +117,7 @@ class PlayerData(val playerName: String) {
         "  time: ${timer.time}\n" +
         "  points: ${points}\n" +
         "  round points: ${pointsThisRound}\n" +
+        "  killed points: ${killPointsThisRound}\n" +
         "  multiplier: ${multiplier}\n" +
         "  lifestate: ${lifestate}\n" +
         "  trackedPlayer: ${trackedPlayer}\n" +

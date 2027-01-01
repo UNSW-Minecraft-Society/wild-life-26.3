@@ -25,10 +25,13 @@ fun registerPlayerDeathEvent() {
         level.gameState.activeCard?.onPlayerKill(level, killed, source.entity as? ServerPlayer)
         if (killer is ServerPlayer) {
             val killerData = level.playerData.getPlayerData(killer)
+            val killPoints = (killedData.pointsThisRound * KILL_CREDIT).toInt()
             if (killerData.lifestate.getsPointsForKill(killedData.lifestate) == true &&
-                killerData.pointsThisRound < killedData.pointsThisRound
+                killerData.pointsThisRound < killedData.pointsThisRound &&
+                killPoints > killerData.killPointsThisRound
             ) {
-                killerData.pointsThisRound += (killedData.pointsThisRound * KILL_CREDIT).toInt()
+                killerData.pointsThisRound += (killPoints - killerData.killPointsThisRound)
+                killerData.killPointsThisRound = killPoints
             }
             
             // run some onKill
