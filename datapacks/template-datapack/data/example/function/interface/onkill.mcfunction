@@ -1,0 +1,1 @@
+# this function runs when a player gets a kill, as the killing player

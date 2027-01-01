@@ -7,4 +7,3 @@ tellraw @a {"text": "Example wildcard has initialised", "color": "gold"}
 
 scoreboard objectives add example dummy
 scoreboard players set started example 0
-
