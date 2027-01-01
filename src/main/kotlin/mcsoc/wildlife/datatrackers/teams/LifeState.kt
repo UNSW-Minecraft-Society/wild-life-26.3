@@ -22,14 +22,12 @@ sealed class LifeState(
             values.toTypedArray()
         }
     }
-    
+
     object Green : LifeState("green", 1, LifeState.Red, false, TeamColor.GREEN, ChatFormatting.GREEN) {
-        override fun getsPointsForKill(target: LifeState): Boolean = (target == Green)
+        override fun getsPointsForKill(target: LifeState): Boolean = false
     }
     object Red : LifeState("red", 2, null, true, TeamColor.RED, ChatFormatting.RED) {
-        override fun getsPointsForKill(target: LifeState): Boolean {
-            return true
-        }
+        override fun getsPointsForKill(target: LifeState): Boolean = (target == Green)
     }
     object Inactive : LifeState("spectator", 0, null, null, TeamColor.GRAY, ChatFormatting.GRAY) {
         override fun getsPointsForKill(target: LifeState): Boolean? {
