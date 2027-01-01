@@ -2,7 +2,6 @@ package mcsoc.wildlife.eventhandlers
 
 import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.playerData
-import mcsoc.wildlife.gameeffects.broadcastTeamOfPlayer
 import mcsoc.wildlife.utils.PlayerTracker
 import mcsoc.wildlife.utils.PlayerTracker.canTrack
 import mcsoc.wildlife.utils.PlayerTracker.untrack
@@ -43,8 +42,6 @@ fun registerPlayerDeathEvent() {
             
             for (activePlayerId in level.playerData.activePlayers) {
                 val activePlayer: ServerPlayer = level.server.playerList.getPlayer(activePlayerId) ?: continue
-                
-                activePlayer.broadcastTeamOfPlayer(killed, next)
             }
         }
 
