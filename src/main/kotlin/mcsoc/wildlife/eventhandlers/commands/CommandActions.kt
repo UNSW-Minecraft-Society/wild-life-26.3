@@ -8,7 +8,6 @@ import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.playerData
 import mcsoc.wildlife.datatrackers.gameState
 import mcsoc.wildlife.datatrackers.teams.LifeState
-import mcsoc.wildlife.gameeffects.broadcastTeamToAll
 import mcsoc.wildlife.gameeffects.endCurrentRound
 import mcsoc.wildlife.gameeffects.startCountdown
 import mcsoc.wildlife.utils.ticks
@@ -220,7 +219,6 @@ object CommandActions {
             ctx.source.sendFailure(Component.literal("Invalid Lifestate!"))
             return 0
         }
-        player.broadcastTeamToAll()
 
         ctx.source.sendSuccess({Component.literal("Lifestate is now ${state.serializedName}.")}, true)
         return state.intId
